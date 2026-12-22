@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MBTI 人格测试 · 沉浸版</title>
+<meta name="description" content="28 道情境题，测量你的四维人格偏好与坚定/动荡身份倾向。" />
+<meta name="theme-color" content="#041222" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23041222'/%3E%3Ctext x='32' y='42' font-size='28' font-family='sans-serif' fill='%234dc3ff' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: radial-gradient(ellipse 82% 62% at 50% 26%, #071b31 0%, #04101f 44%, #01060d 80%, #000000 100%); color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; --accent-rgb: 77, 195, 255; }
+  
+  #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+  /* ---------- 背景氛围层：星云光斑 + 颗粒 + 暗角 ---------- */
+  #bg-atmo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .atmo-blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; opacity: 0.5; will-change: transform; transition: opacity 1.8s ease; }
+  .atmo-blob.b1 { width: 84vmax; height: 84vmax; left: -26vmax; top: -36vmax; background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.30) 0%, rgba(var(--accent-rgb), 0.10) 42%, transparent 70%); animation: atmoA 46s ease-in-out infinite alternate; }
+  .atmo-blob.b2 { width: 66vmax; height: 66vmax; right: -20vmax; bottom: -30vmax; background: radial-gradient(circle at center, rgba(150, 120, 255, 0.26) 0%, rgba(88, 68, 208, 0.10) 46%, transparent 72%); animation: atmoB 58s ease-in-out infinite alternate; }
+  .atmo-blob.b3 { width: 50vmax; height: 50vmax; left: 30%; top: 16%; background: radial-gradient(circle at center, rgba(90, 215, 255, 0.15) 0%, transparent 68%); animation: atmoC 66s ease-in-out infinite alternate; }
+  .atmo-blob.b4 { width: 56vmax; height: 56vmax; right: 4%; top: -24%; background: radial-gradient(circle at center, rgba(255, 196, 132, 0.13) 0%, transparent 66%); opacity: 0.3; animation: atmoB 78s ease-in-out infinite alternate-reverse; }
+  @keyframes atmoA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(8vmax, 6vmax, 0) scale(1.12); } }
+  @keyframes atmoB { from { transform: translate3d(0, 0, 0) scale(1.06); } to { transform: translate3d(-7vmax, -5vmax, 0) scale(1); } }
+  @keyframes atmoC { from { transform: translate3d(-4vmax, 0, 0) scale(0.96); } to { transform: translate3d(5vmax, -6vmax, 0) scale(1.1); } }
+  .atmo-grain { position: absolute; inset: 0; opacity: 0.055; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 150px 150px; }
+  .atmo-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 78% 68% at 50% 46%, transparent 38%, rgba(0, 0, 0, 0.42) 84%, rgba(0, 0, 0, 0.68) 100%); }
+  body.scene-start .atmo-blob { opacity: 0.18; }
+  body.scene-start .atmo-blob.b4 { opacity: 0.08; }
+  @media (max-width: 640px) { .atmo-blob.b3, .atmo-blob.b4 { display: none; } .atmo-grain { opacity: 0.04; } }
+  @media (prefers-reduced-motion: reduce) { .atmo-blob { animation: none; } }
+  body.scene-quiz .atmo-blob { opacity: 0.52; }
+  body.scene-result .atmo-blob { opacity: 0.68; }
+  body.scene-result .atmo-blob.b4 { opacity: 0.46; }
+  body.scene-result .atmo-vignette { background: radial-gradient(ellipse 84% 74% at 50% 42%, transparent 42%, rgba(0, 0, 0, 0.36) 86%, rgba(0, 0, 0, 0.6) 100%); }
+  .glass-panel { background: rgba(255,255,255,0.055); backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 90px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12); }
+
+  #music-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: rgba(255,255,255,0.6); transition: all 0.3s ease; background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+  #music-toggle:hover { color: #fff; background: rgba(255,255,255,0.15); }
+  #music-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+  #music-toggle.muted::after { content: ''; position: absolute; width: 20px; height: 2px; background: #f87171; transform: rotate(45deg); }
+
+  #start-layer { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); transition: opacity 1s ease; padding: 24px; text-align: center; backdrop-filter: blur(5px); }
+  #start-layer.hide { opacity: 0; pointer-events: none; }
+  .start-title { font-size: clamp(32px, 6vw, 56px); font-weight: 200; letter-spacing: 0.2em; margin-bottom: 20px; padding-left: 0.2em; background: linear-gradient(120deg, #fff, #4dc3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .start-desc { font-size: 14.5px; color: rgba(255,255,255,0.5); max-width: 440px; line-height: 1.8; margin-bottom: 30px; letter-spacing: 0.05em; }
+  .start-btn { padding: 16px 48px; border-radius: 999px; background: rgba(0, 150, 255, 0.1); border: 1px solid rgba(77, 195, 255, 0.4); color: #fff; font-size: 15px; letter-spacing: 0.2em; cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px); }
+  .start-btn:hover { background: rgba(0, 150, 255, 0.25); border-color: rgba(77, 195, 255, 0.8); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 150, 255, 0.3); }
+  #resume-hint { display: none; margin-top: 16px; font-size: 12px; color: rgba(77, 195, 255, 0.8); letter-spacing: 0.05em; }
+
+  #quiz-layer { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+  #quiz-layer.active { opacity: 1; pointer-events: auto; }
+  /* 卡片背后的聚光灯晕，让玻璃面板浮起来 */
+  #quiz-layer::before { content: ''; position: fixed; left: 50%; top: 50%; width: min(118vmin, 980px); height: min(118vmin, 980px); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(var(--accent-rgb), 0.10) 0%, rgba(var(--accent-rgb), 0.03) 44%, transparent 70%); pointer-events: none; z-index: -1; }
+  #card { width: min(800px, 100%); padding: 24px 30px; border-radius: 24px; transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22,0.61,0.36,1); transform: scale(1); opacity: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; background: linear-gradient(158deg, rgba(16, 32, 52, 0.62) 0%, rgba(8, 18, 32, 0.7) 54%, rgba(5, 12, 22, 0.74) 100%); box-shadow: 0 34px 100px rgba(0,0,0,0.7), 0 0 90px rgba(var(--accent-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.14); }
+  #card::after { content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), rgba(var(--accent-rgb), 0.55), transparent); pointer-events: none; }
+  
+  .quiz-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; letter-spacing: 0.18em; color: rgba(255,255,255,0.4); text-transform: uppercase; z-index: 2; }
+  .progress-track { height: 2px; width: 100%; border-radius: 2px; background: rgba(255,255,255,0.12); margin-bottom: 16px; overflow: hidden; z-index: 2; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0088ff, #4dc3ff); box-shadow: 0 0 12px rgba(77,195,255,0.7); transition: width 0.55s ease; }
+
+  .card-content { display: flex; flex-direction: column; z-index: 2; }
+  
+  .character-box { 
+    display: flex; justify-content: center; align-items: center;
+    height: 180px; 
+    margin-top: -10px; 
+    margin-bottom: -10px; 
+    position: relative;
+  }
+  
+  .img-loading {
+    position: absolute; color: rgba(255,255,255,0.3); font-size: 13px; letter-spacing: 0.1em;
+    transition: opacity 0.3s;
+  }
+  
+  .character-img { 
+    max-width: 100%; max-height: 100%; object-fit: contain; 
+    mix-blend-mode: screen; 
+    -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
+    mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
+    transform: scale(1.1); 
+    opacity: 0; transition: opacity 0.5s ease;
+  }
+  .character-img.loaded { opacity: 1; }
+
+  /* 配图缺失时的人像占位星图 */
+  .character-chart { display: block; max-width: 100%; max-height: 100%; mix-blend-mode: screen; animation: chartFade 6.5s ease-in-out infinite; }
+  @keyframes chartFade { 0% { opacity: 0; transform: scale(0.96); } 9% { opacity: 1; transform: scale(1); } 50% { opacity: 0.74; } 88% { opacity: 1; } 100% { opacity: 0.88; transform: scale(1); } }
+
+  #question-text { font-size: 18px; line-height: 1.6; color: #f2f2f5; margin-bottom: 16px; text-align: center; font-weight: 500; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  
+  .options-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .option { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.3s ease; outline: none; }
+  .option:hover { background: rgba(77, 195, 255, 0.1); border-color: rgba(77, 195, 255, 0.5); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0, 150, 255, 0.2); }
+  .option:active { transform: translateY(0) scale(0.99); }
+  .option:focus { outline: none; }
+  /* 选中瞬间的高亮反馈 */
+  .option.picked { background: rgba(77, 195, 255, 0.22); border-color: rgba(130, 228, 255, 0.9); box-shadow: 0 0 26px rgba(77, 195, 255, 0.42), inset 0 0 18px rgba(77, 195, 255, 0.12); transform: translateY(-1px) scale(1.012); }
+  .option.picked .tag { background: rgba(120, 225, 255, 0.95); color: #041222; border-color: transparent; box-shadow: 0 0 16px rgba(120, 225, 255, 0.7); }
+  .option .tag { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: rgba(77, 195, 255, 0.95); background: rgba(0, 150, 255, 0.15); border: 1px solid rgba(77, 195, 255, 0.3); }
+
+  .card-footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .footer-btn { background: transparent; border: none; font-size: 13px; cursor: pointer; transition: color 0.2s; display: flex; align-items: center; gap: 6px; font-family: inherit; outline: none; }
+  #prev-btn { color: rgba(255,255,255,0.3); }
+  #prev-btn:hover:not(:disabled) { color: rgba(255,255,255,0.8); }
+  #prev-btn:disabled { opacity: 0; pointer-events: none; }
+  #reset-btn { color: rgba(248, 113, 113, 0.4); }
+  #reset-btn:hover { color: rgba(248, 113, 113, 0.9); }
+
+  @media (orientation: landscape) and (max-height: 800px) {
+    #card { padding: 16px 24px; width: 95%; max-width: 900px; }
+    .card-content { flex-direction: row; gap: 10px; align-items: stretch; }
+    .character-box { width: 45%; height: auto; min-height: 200px; margin: 0; flex-shrink: 0; }
+    .character-img { transform: scale(1.3); }
+    .right-panel { width: 55%; display: flex; flex-direction: column; justify-content: center; padding-left: 10px; position: relative; z-index: 3; }
+    #question-text { text-align: left; font-size: 16px; min-height: auto; margin-bottom: 16px; }
+    .options-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .option { padding: 10px 12px; font-size: 13px; }
+    .card-footer { margin-top: 12px; }
+  }
+
+  #rotate-overlay { position: fixed; inset: 0; z-index: 999; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 24px; }
+  #rotate-overlay.show { display: flex; }
+  #rotate-overlay svg { width: 64px; height: 64px; color: #4dc3ff; margin-bottom: 20px; animation: rotate-phone 2s infinite ease-in-out; }
+  @keyframes rotate-phone { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+  #rotate-overlay h2 { font-size: 20px; font-weight: 400; letter-spacing: 0.1em; margin-bottom: 10px; }
+  #rotate-overlay p { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 24px; }
+  #skip-orientation-btn { padding: 10px 24px; border-radius: 99px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); font-size: 13px; cursor: pointer; transition: all 0.3s; }
+  #skip-orientation-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  #type-flash { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
+  #type-flash.show { opacity: 1; }
+  #type-flash-text { font-size: clamp(52px, 12vw, 116px); font-weight: 200; line-height: 1; letter-spacing: 0.1em; padding-left: 0.1em; background: linear-gradient(120deg, #fff 10%, #4dc3ff 58%, #c9a7ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 40px rgba(77,195,255,0.42)); transform: scale(0.94); transition: transform 0.9s ease; text-align: center; }
+  #type-flash.show #type-flash-text { transform: scale(1); }
+  #type-flash-sub { margin-top: 16px; font-size: 13px; letter-spacing: 0.16em; color: rgba(255,255,255,0.4); opacity: 0; transition: opacity 0.8s ease 0.4s; }
+  #type-flash.show #type-flash-sub { opacity: 1; }
+  #type-flash.dissolving { opacity: 0; transition: opacity 0.3s ease; }
+  #type-flash.dissolving #type-flash-text { transform: scale(1.08); transition: transform 0.6s ease; }
+  #dissolve-canvas { position: fixed; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; display: block; }
+  
+  #intro-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 4; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.5s ease; }
+  #intro-video.show { opacity: 1; pointer-events: auto; }
+
+  /* 开始页氛围影片 + 结果页环境循环 */
+  #hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0.5; filter: saturate(1.1) brightness(0.82); pointer-events: none; transition: opacity 1.6s ease; }
+  #hero-video.hide { opacity: 0; }
+  #result-ambient { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0; pointer-events: none; filter: saturate(1.28) contrast(1.04) brightness(0.96); transition: opacity 1.8s ease; animation: ambientDrift 52s ease-in-out infinite alternate; -webkit-mask-image: linear-gradient(to bottom, #000 26%, rgba(0,0,0,0.34) 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 26%, rgba(0,0,0,0.34) 70%, transparent 100%); }
+  @keyframes ambientDrift { from { transform: scale(1.02); } to { transform: scale(1.11) translate3d(-1.4%, -0.9%, 0); } }
+  #result-ambient.show { opacity: 0.48; }
+  
+  #landscape-hint { position: fixed; bottom: 10%; left: 50%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); padding: 10px 20px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); font-size: 13px; display: none; align-items: center; gap: 8px; pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+  #landscape-hint.show { display: flex; opacity: 1; }
+  #landscape-hint svg { width: 18px; height: 18px; animation: rotate-phone 2s infinite ease-in-out; }
+
+  #result-layer { position: fixed; inset: 0; z-index: 7; display: flex; flex-direction: column; padding: 40px 24px; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 1.5s ease; background: radial-gradient(ellipse 92% 56% at 50% -8%, rgba(var(--accent-rgb), 0.30), transparent 72%), radial-gradient(ellipse 70% 40% at 50% 108%, rgba(150, 120, 255, 0.17), transparent 74%), linear-gradient(180deg, rgba(4, 10, 22, 0.46) 0%, rgba(2, 7, 15, 0.76) 48%, rgba(2, 6, 13, 0.9) 100%); scrollbar-width: thin; }
+  #result-layer::-webkit-scrollbar { width: 6px; }
+  #result-layer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+  #result-layer.show { opacity: 1; pointer-events: auto; }
+  /* 顶部斜向光带：给结果页多一点纵深 */
+  #result-layer::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 72vh; pointer-events: none; background: linear-gradient(103deg, transparent 30%, rgba(var(--accent-rgb), 0.09) 45%, transparent 60%), linear-gradient(77deg, transparent 42%, rgba(160, 130, 255, 0.08) 55%, transparent 68%); -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 46%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 46%, transparent 100%); }
+  .result-inner { margin: auto; width: 100%; max-width: 760px; text-align: center; transform: translateY(18px); transition: transform 1.5s ease; padding-bottom: 40px; position: relative; z-index: 1; }
+  #result-layer.show .result-inner { transform: translateY(0); }
+  .result-label { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 18px; }
+  .result-type { font-size: clamp(56px, 12vw, 120px); font-weight: 200; line-height: 1; letter-spacing: 0.1em; background: linear-gradient(120deg, #fff 10%, #4dc3ff 58%, #c9a7ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px; filter: drop-shadow(0 0 46px rgba(var(--accent-rgb), 0.42)); }
+  .result-subtype { font-size: 12px; letter-spacing: 0.16em; color: rgba(255,255,255,0.35); margin-bottom: 18px; }
+  .result-title { font-size: 21px; font-weight: 400; letter-spacing: 0.14em; color: rgba(255,255,255,0.9); margin-bottom: 22px; text-shadow: 0 2px 22px rgba(0,0,0,0.6); }
+  .result-desc { font-size: 15.5px; line-height: 1.95; letter-spacing: 0.02em; color: rgba(255,255,255,0.62); text-align: justify; text-align-last: center; margin-bottom: 10px; text-shadow: 0 2px 20px rgba(0,0,0,0.62); }
+  /* 结果页各面板：统一加一层顶部柔光与更深投影 */
+  #result-layer .info-card, #result-layer .sin-panel, #result-layer .dim-panel, #result-layer .fame-panel, #result-layer .const-panel { background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.018) 58%, rgba(var(--accent-rgb), 0.03) 100%); border-color: rgba(255,255,255,0.1); box-shadow: 0 24px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.07); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; text-align: left; }
+  .info-card { padding: 22px 24px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); }
+  .info-title { font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .info-title::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--accent-rgb)); box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8); }
+  .info-text { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,0.75); }
+  .sin-panel { margin-top: 18px; padding: 24px 24px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); text-align: left; grid-column: span 2; }
+  .sin-title { font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 22px; }
+  .sin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 30px; }
+  .sin-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .sin-name { font-size: 13px; letter-spacing: 0.08em; color: rgba(255,255,255,0.78); }
+  .sin-name em { font-style: normal; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-left: 7px; }
+  .sin-value { font-size: 13px; color: rgba(255,255,255,0.55); font-variant-numeric: tabular-nums; }
+  .sin-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .sin-bar { height: 100%; width: 0%; border-radius: 4px; transition: width 1.1s cubic-bezier(0.22,0.61,0.36,1); }
+  .restart-btn { margin-top: 36px; padding: 13px 36px; border-radius: 999px; background: rgba(0, 150, 255, 0.1); border: 1px solid rgba(77, 195, 255, 0.4); color: #e9e9ee; font-size: 13px; letter-spacing: 0.22em; cursor: pointer; transition: all 0.3s ease; }
+  .restart-btn:hover { background: rgba(0, 150, 255, 0.25); border-color: rgba(77, 195, 255, 0.8); transform: translateY(-2px); }
+
+  @media (max-width: 640px) {
+    #result-layer { padding: 32px 18px; }
+    .info-grid { grid-template-columns: 1fr; gap: 14px; }
+    .sin-panel { grid-column: span 1; }
+    .sin-grid { grid-template-columns: 1fr; gap: 14px; }
+    .info-card, .sin-panel { padding: 20px; }
+    .dim-panel, .fame-panel, .const-panel { grid-column: span 1; }
+    #const-canvas { height: 250px; }
+  }
+
+  /* ---------- 开始页信息标签 ---------- */
+  .start-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; max-width: 460px; }
+  .start-tag { font-size: 11.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.55); padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
+  #last-result { margin-top: 18px; font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); }
+  #last-result b { color: rgba(77,195,255,0.95); font-weight: 500; }
+
+  /* ---------- 键盘提示 ---------- */
+  #kbd-hint { font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.22); }
+  @media (hover: none) { #kbd-hint { display: none; } }
+
+  /* ---------- 四维倾向 ---------- */
+  .dim-panel { margin-top: 18px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); text-align: left; grid-column: span 2; }
+  .dim-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 34px; }
+  .dim-item.full { grid-column: span 2; }
+  .dim-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.42); margin-bottom: 9px; }
+  .dim-head .win { color: rgba(255,255,255,0.92); text-shadow: 0 0 14px rgba(77,195,255,0.45); }
+  .dim-track { display: flex; height: 5px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,0.08); }
+  .dim-fill { height: 100%; width: 0; transition: width 1.1s cubic-bezier(0.22,0.61,0.36,1); }
+  .dim-fill.left { background: linear-gradient(90deg, #0088ff, #4dc3ff); box-shadow: 0 0 12px rgba(77,195,255,0.55); }
+  .dim-fill.right { background: linear-gradient(90deg, #b18cff, #c9a7ff); }
+  .dim-foot { display: flex; justify-content: space-between; margin-top: 7px; font-size: 11px; color: rgba(255,255,255,0.32); font-variant-numeric: tabular-nums; }
+
+  /* ---------- 七宗罪 + 雷达图 ---------- */
+  .sin-flex { display: flex; align-items: center; gap: 26px; }
+  .sin-flex .sin-grid { flex: 1 1 auto; min-width: 0; }
+  .radar-wrap { flex: 0 0 auto; width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; }
+  .radar-wrap canvas { display: block; }
+
+  /* ---------- 结果页操作区 ---------- */
+  .result-actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .result-actions .restart-btn { margin-top: 0; }
+  .ghost-btn { padding: 13px 26px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.16); color: rgba(255,255,255,0.66); font-size: 13px; letter-spacing: 0.18em; cursor: pointer; font-family: inherit; transition: all 0.3s ease; }
+  .ghost-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff; transform: translateY(-2px); }
+
+  /* ---------- 结果页滚动分阶段揭示 ---------- */
+  #result-layer .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22,0.61,0.36,1); }
+  #result-layer .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- 结果页顶部浮动摘要条 ---------- */
+  #result-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 8; display: flex; align-items: center; gap: 14px; padding: 9px 64px 9px 18px; background: rgba(4, 10, 20, 0.74); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border-bottom: 1px solid rgba(255,255,255,0.08); transform: translateY(-110%); opacity: 0; pointer-events: none; transition: transform 0.45s cubic-bezier(0.22,0.61,0.36,1), opacity 0.4s ease; }
+  #result-bar.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .rb-type { font-size: 15px; letter-spacing: 0.14em; background: linear-gradient(120deg, #ffffff, #4dc3ff 72%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .rb-title { flex: 1 1 auto; min-width: 0; text-align: left; font-size: 11.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rb-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .rb-btn { padding: 6px 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.72); font-family: inherit; font-size: 11.5px; letter-spacing: 0.1em; cursor: pointer; transition: all 0.25s ease; }
+  .rb-btn:hover { background: rgba(77,195,255,0.18); border-color: rgba(77,195,255,0.65); color: #fff; }
+  @media (max-width: 640px) { .rb-title { display: none; } .rb-btn { padding: 6px 11px; font-size: 11px; } }
+
+  /* ---------- 名人卡片 ---------- */
+  .fame-panel { margin-top: 18px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); text-align: left; grid-column: span 2; }
+  .fame-sub { text-align: center; font-size: 12.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.34); margin: -6px 0 20px; }
+  .fame-sub b { color: rgba(77,195,255,0.9); font-weight: 500; }
+  .fame-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fame-card { display: flex; align-items: center; gap: 13px; padding: 13px 15px; border-radius: 15px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease; }
+  .fame-card:hover { transform: translateY(-2px); border-color: rgba(77,195,255,0.35); background: rgba(77,195,255,0.07); }
+  .fame-avatar { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.28); }
+  .fame-info { min-width: 0; }
+  .fame-name { font-size: 14px; letter-spacing: 0.04em; color: rgba(255,255,255,0.9); }
+  .fame-role { font-size: 10.5px; letter-spacing: 0.1em; color: rgba(255,255,255,0.3); margin-top: 2px; }
+  .fame-line { font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.5); margin-top: 5px; }
+  .fame-match { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .fame-match-label { font-size: 10.5px; letter-spacing: 0.2em; color: rgba(255,255,255,0.28); }
+  .match-chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 6px 15px; border-radius: 999px; background: rgba(0,150,255,0.1); border: 1px solid rgba(77,195,255,0.28); color: rgba(255,255,255,0.88); font-size: 12px; letter-spacing: 0.08em; }
+  .match-chip i { font-style: normal; font-size: 10.5px; color: rgba(255,255,255,0.4); }
+
+  /* ---------- 你的星座 ---------- */
+  .const-panel { display: none; margin-top: 18px; padding: 22px 24px 16px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); grid-column: span 2; text-align: center; }
+  .const-panel.show { display: block; }
+  #const-canvas { width: min(100%, 380px); height: 300px; display: block; margin: 4px auto 6px; }
+  .const-caption { font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.42); }
+  .const-caption b { color: rgba(255,205,120,0.9); font-weight: 500; }
+
+  /* ---------- 成就标签 ---------- */
+  .badge-row { margin-top: 24px; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .badge-label { font-size: 10.5px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3); }
+  .badge-chip { padding: 6px 15px; border-radius: 999px; font-size: 12px; letter-spacing: 0.06em; color: #ffe9b0; background: rgba(255,205,110,0.1); border: 1px solid rgba(255,205,110,0.35); box-shadow: 0 0 18px rgba(255,190,80,0.12); }
+  .game-cta { border-color: rgba(255,205,110,0.38); color: #ffe9b0; background: rgba(255,205,110,0.07); }
+  .game-cta:hover { border-color: rgba(255,205,110,0.85); background: rgba(255,205,110,0.16); color: #fff; }
+
+  /* ---------- 小游戏：人格星座 ---------- */
+  #game-layer { position: fixed; inset: 0; z-index: 11; display: flex; flex-direction: column; padding: 22px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, visibility 0.45s ease; background: radial-gradient(circle at 50% 42%, rgba(12,44,96,0.6), rgba(2,5,12,0.97) 68%), rgba(2,5,12,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  #game-layer.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  .game-head { text-align: center; }
+  .game-title { font-size: 14px; letter-spacing: 0.42em; color: rgba(255,255,255,0.55); padding-left: 0.42em; }
+  .game-sub { margin-top: 8px; font-size: 12.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); }
+  .game-hud { display: flex; justify-content: center; gap: 40px; margin-top: 16px; }
+  .hud-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .hud-label { font-size: 9.5px; letter-spacing: 0.3em; color: rgba(255,255,255,0.26); padding-left: 0.3em; }
+  .hud-item b { font-size: 19px; font-weight: 300; letter-spacing: 0.04em; color: rgba(255,255,255,0.9); font-variant-numeric: tabular-nums; }
+  .game-record { margin-top: 8px; min-height: 15px; font-size: 12px; letter-spacing: 0.12em; color: rgba(255,255,255,0.32); }
+  .game-record.is-record { color: #ffd479; text-shadow: 0 0 16px rgba(255,190,80,0.55); }
+  .game-level { display: flex; align-items: center; justify-content: center; gap: 11px; margin-top: 13px; font-size: 11px; letter-spacing: 0.22em; color: rgba(255,255,255,0.42); }
+  .lv-dots { display: inline-flex; gap: 5px; }
+  .lv-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.14); transition: all 0.35s ease; }
+  .lv-dots i.on { background: #4dc3ff; box-shadow: 0 0 10px rgba(77,195,255,0.8); }
+  .lv-acc { margin-left: 4px; font-size: 10.5px; letter-spacing: 0.14em; color: rgba(255,255,255,0.3); }
+  .lv-acc b { font-weight: 400; color: rgba(150,255,205,0.85); font-variant-numeric: tabular-nums; }
+  .hp-wrap { width: min(280px, 56%); height: 3px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .hp-wrap i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #4dc3ff, #a8ffd8); transition: width 0.3s ease, background 0.3s ease; }
+  .hp-wrap.low i { background: linear-gradient(90deg, #ff7a5c, #ffd479); }
+  .diff-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .diff-btn { padding: 8px 17px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.5); font-family: inherit; font-size: 11.5px; letter-spacing: 0.12em; cursor: pointer; transition: all 0.25s ease; }
+  .diff-btn.on { background: rgba(77,195,255,0.16); border-color: rgba(77,195,255,0.7); color: #fff; box-shadow: 0 0 18px rgba(77,195,255,0.22); }
+  .diff-desc { margin-bottom: 18px; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.3); }
+  .game-level-flash { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; }
+  .game-level-flash.show { opacity: 1; }
+  .lv-num { font-size: 11.5px; letter-spacing: 0.44em; color: rgba(120,205,255,0.85); padding-left: 0.44em; }
+  .lv-name { margin-top: 12px; font-size: 30px; letter-spacing: 0.2em; color: #fff; text-shadow: 0 0 34px rgba(77,195,255,0.65); padding-left: 0.2em; }
+  .game-stage { position: relative; flex: 1; min-height: 0; margin-top: 4px; }
+  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  .game-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; text-align: center; transition: opacity 0.4s ease; }
+  .game-start.hide { opacity: 0; pointer-events: none; }
+  .game-start p { font-size: 13.5px; letter-spacing: 0.1em; color: rgba(255,255,255,0.45); margin-bottom: 22px; }
+  .game-start button, .game-result-actions button { padding: 13px 34px; border-radius: 999px; background: rgba(0,150,255,0.12); border: 1px solid rgba(77,195,255,0.45); color: #fff; font-family: inherit; font-size: 13px; letter-spacing: 0.22em; cursor: pointer; transition: all 0.3s ease; }
+  .game-start button:hover, .game-result-actions button:hover { background: rgba(0,150,255,0.26); border-color: rgba(77,195,255,0.85); transform: translateY(-2px); }
+  .game-result { position: absolute; left: 50%; bottom: 3%; width: min(520px, calc(100% - 6px)); padding: 22px 24px; border-radius: 20px; text-align: center; background: rgba(10,18,32,0.78); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 26px 70px rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transform: translate(-50%, 14px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .game-result.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .game-badge { font-size: 10.5px; letter-spacing: 0.32em; color: rgba(255,205,120,0.8); padding-left: 0.32em; }
+  .game-grade { margin-top: 10px; font-size: 26px; letter-spacing: 0.12em; background: linear-gradient(120deg, #fff, #4dc3ff 60%, #c9a7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .game-stats { margin-top: 10px; font-size: 12.5px; letter-spacing: 0.06em; line-height: 1.75; color: rgba(255,255,255,0.45); }
+  .game-result-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .game-result-actions button { padding: 10px 24px; font-size: 12px; letter-spacing: 0.16em; }
+  .game-result-actions button.secondary { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.72); }
+  .game-close { position: absolute; top: 16px; right: 16px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.6); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; transition: all 0.3s ease; }
+  .game-close:hover { color: #fff; background: rgba(255,255,255,0.14); }
+
+  @media (max-width: 640px) {
+    #game-layer { padding: 16px; }
+    .game-hud { gap: 26px; }
+    .game-title { font-size: 12px; letter-spacing: 0.3em; padding-left: 0.3em; }
+    .game-sub { font-size: 11.5px; }
+    .game-result { padding: 18px; }
+    .game-grade { font-size: 22px; }
+    .game-stats { font-size: 11.5px; }
+    .lv-name { font-size: 24px; }
+  }
+
+  /* ---------- 彩带 / Toast ---------- */
+  #confetti-canvas { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: block; }
+  #toast { position: fixed; left: 50%; bottom: 9%; z-index: 30; transform: translate(-50%, 14px); padding: 11px 22px; border-radius: 999px; background: rgba(20,30,45,0.75); border: 1px solid rgba(77,195,255,0.35); backdrop-filter: blur(16px); color: #eaf6ff; font-size: 13px; letter-spacing: 0.06em; opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease; white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 760px) {
+    .sin-flex { flex-direction: column; gap: 20px; }
+    .radar-wrap { width: 100%; height: 230px; }
+    .dim-list { grid-template-columns: 1fr; gap: 16px; }
+    .dim-item.full { grid-column: span 1; }
+    .dim-panel, .fame-panel { padding: 20px; }
+    .fame-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <audio id="bgm" src="bgm-inpf.mp3" loop></audio>
+  <div id="music-toggle" title="切换背景音乐">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+  </div>
+
+  <canvas id="bg-canvas"></canvas>
+  <div id="bg-atmo" aria-hidden="true">
+    <span class="atmo-blob b1"></span>
+    <span class="atmo-blob b2"></span>
+    <span class="atmo-blob b3"></span>
+    <span class="atmo-blob b4"></span>
+    <span class="atmo-grain"></span>
+    <span class="atmo-vignette"></span>
+  </div>
+
+  <div id="rotate-overlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+    <h2>请横置手机</h2>
+    <p>横屏答题可带来更沉浸的体验，并完美衔接后续视频</p>
+    <button id="skip-orientation-btn" type="button">跳过提示，直接开始</button>
+  </div>
+
+  <section id="start-layer">
+    <video id="hero-video" muted loop playsinline autoplay preload="auto"></video>
+    <h1 class="start-title">MBTI 人格测试</h1>
+    <p class="start-desc">28 道情境题，测量你的核心四维偏好与「坚定/动荡」身份倾向。为了更好的沉浸体验，建议横屏作答。</p>
+    <div class="start-tags">
+      <span class="start-tag">28 道情境题</span>
+      <span class="start-tag">四维偏好</span>
+      <span class="start-tag">七宗罪指数</span>
+      <span class="start-tag">专属人格影片</span>
+    </div>
+    <button class="start-btn" id="start-btn">开 始 测 试</button>
+    <div id="resume-hint">检测到未完成的进度，点击继续</div>
+    <div id="last-result"></div>
+  </section>
+
+  <main id="quiz-layer">
+    <section id="card" class="glass-panel">
+      <div class="quiz-meta">
+        <span>MBTI TEST</span>
+        <span id="question-index">01 / 28</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      
+      <div class="card-content">
+        <div class="character-box" id="character-box">
+          <span class="img-loading">图片加载中...</span>
+        </div>
+        <div class="right-panel">
+          <h2 id="question-text">题目加载中…</h2>
+          <div class="options-wrap">
+            <button class="option" data-choice="A" type="button"><span class="tag">A</span><span class="option-text"></span></button>
+            <button class="option" data-choice="B" type="button"><span class="tag">B</span><span class="option-text"></span></button>
+            <button class="option" data-choice="C" type="button"><span class="tag">C</span><span class="option-text"></span></button>
+            <button class="option" data-choice="D" type="button"><span class="tag">D</span><span class="option-text"></span></button>
+            <button class="option" data-choice="E" type="button"><span class="tag">E</span><span class="option-text"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button id="prev-btn" class="footer-btn" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> 上一题
+        </button>
+        <span id="kbd-hint">按键 A–E / 1–5 作答</span>
+        <button id="reset-btn" class="footer-btn" type="button">重新开始</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="type-flash">
+    <span id="type-flash-text"></span>
+    <span id="type-flash-sub"></span>
+  </div>
+  <canvas id="dissolve-canvas"></canvas>
+  
+  <video id="intro-video" muted playsinline preload="auto"></video>
+  
+  <div id="landscape-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+    建议横屏观看，体验更佳
+  </div>
+
+  <section id="result-layer">
+    <img id="result-ambient" alt="" />
+    <div id="result-bar">
+      <span class="rb-type" id="rb-type">----</span>
+      <span class="rb-title" id="rb-title"></span>
+      <div class="rb-actions">
+        <button class="rb-btn" id="rb-video" type="button">重看视频</button>
+        <button class="rb-btn" id="rb-game" type="button">小游戏</button>
+      </div>
+    </div>
+    <div class="result-inner">
+      <div class="result-label">Your Type</div>
+      <div class="result-type" id="result-type">----</div>
+      <div class="result-subtype" id="result-subtype"></div>
+      <h1 class="result-title" id="result-title"></h1>
+      <p class="result-desc" id="result-desc"></p>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-title">Core Strengths · 核心优势</div><div class="info-text" id="text-strengths"></div></div>
+        <div class="info-card"><div class="info-title">Blind Spots · 潜在盲点</div><div class="info-text" id="text-weaknesses"></div></div>
+        <div class="info-card"><div class="info-title">Social & Love · 社交与恋爱</div><div class="info-text" id="text-love"></div></div>
+        <div class="info-card"><div class="info-title">Ideal Careers · 推荐职业</div><div class="info-text" id="text-careers"></div></div>
+        <div class="info-card"><div class="info-title">Communication · 沟通风格</div><div class="info-text" id="text-comm"></div></div>
+        <div class="info-card"><div class="info-title">Growth Advice · 成长建议</div><div class="info-text" id="text-growth"></div></div>
+        <div class="sin-panel">
+          <div class="sin-title">Seven Deadly Sins · 七宗罪指数</div>
+          <div class="sin-flex">
+            <div class="sin-grid" id="sin-grid"></div>
+            <div class="radar-wrap"><canvas id="sin-radar"></canvas></div>
+          </div>
+        </div>
+        <div class="dim-panel">
+          <div class="sin-title">Four Dimensions · 四维倾向</div>
+          <div class="dim-list" id="dim-list"></div>
+        </div>
+        <div class="fame-panel">
+          <div class="sin-title">Kindred Spirits · 与你合拍的名人</div>
+          <div class="fame-sub" id="fame-sub"></div>
+          <div class="fame-grid" id="fame-grid"></div>
+          <div class="fame-match" id="fame-match"></div>
+        </div>
+        <div class="const-panel" id="const-panel">
+          <div class="sin-title">Your Constellation · 你的星座</div>
+          <canvas id="const-canvas"></canvas>
+          <div class="const-caption" id="const-caption"></div>
+        </div>
+      </div>
+      <div class="badge-row" id="badge-row"></div>
+      <div class="result-actions">
+        <button class="restart-btn" id="share-btn" type="button">保 存 结 果 卡 片</button>
+        <button class="ghost-btn" id="copy-btn" type="button">复制文案</button>
+        <button class="ghost-btn game-cta" id="game-btn" type="button">✦ 玩个小游戏</button>
+        <button class="ghost-btn" id="rewatch-btn" type="button">重看类型视频</button>
+        <button class="ghost-btn" id="restart-btn" type="button">再测一次</button>
+      </div>
+    </div>
+  </section>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast"></div>
+
+  <section id="game-layer">
+    <button class="game-close" id="game-close" type="button" aria-label="关闭">×</button>
+    <div class="game-head">
+      <div class="game-title">STARLIGHT · 人格星座</div>
+      <div class="game-sub">按住星点，沿星轨滑向下一颗，把整座星座连起来</div>
+    </div>
+    <div class="game-hud">
+      <div class="hud-item"><span class="hud-label">SCORE</span><b id="hud-score">0</b></div>
+      <div class="hud-item"><span class="hud-label">BEST</span><b id="hud-best">0</b></div>
+      <div class="hud-item"><span class="hud-label">COMBO</span><b id="hud-combo">0</b></div>
+      <div class="hud-item"><span class="hud-label">STARS</span><b id="hud-progress">0 / 12</b></div>
+    </div>
+    <div class="game-level">
+      <span class="lv-dots" id="lv-dots"><i></i><i></i><i></i></span>
+      <span id="game-level-text">第一关 · 初醒</span>
+      <span class="lv-acc">ACC <b id="hud-acc">100%</b></span>
+    </div>
+    <div class="hp-wrap" id="hp-wrap"><i id="hp-fill"></i></div>
+    <div class="game-stage">
+      <canvas id="game-canvas"></canvas>
+      <div class="game-level-flash" id="game-level-flash">
+        <span class="lv-num" id="lv-flash-num">LEVEL 1</span>
+        <span class="lv-name" id="lv-flash-name">初醒</span>
+      </div>
+      <div class="game-start" id="game-start">
+        <div class="diff-row" id="diff-row">
+          <button class="diff-btn" data-diff="easy" type="button">轻 松</button>
+          <button class="diff-btn" data-diff="normal" type="button">标 准</button>
+          <button class="diff-btn" data-diff="master" type="button">大 师</button>
+        </div>
+        <div class="diff-desc" id="diff-desc">标准判定 · 允许 8 次失误</div>
+        <p>三关 · 猎户座 / 北斗七星 / 仙后座 · 共 33 颗星</p>
+        <button id="game-start-btn" type="button">开 始 追 光</button>
+      </div>
+      <div class="game-result" id="game-result">
+        <div class="game-badge">成就解锁</div>
+        <div class="game-grade" id="game-grade"></div>
+        <div class="game-stats" id="game-stats"></div>
+        <div class="game-record" id="game-record"></div>
+        <div class="game-result-actions">
+          <button id="game-again-btn" type="button">再来一次</button>
+          <button id="game-keep-btn" class="secondary" type="button">收下这颗星</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+/* ================================================================
+   一、屏幕方向控制与提示（强化版，兼容鸿蒙）
+   ================================================================ */
+const rotateOverlay = document.getElementById('rotate-overlay');
+const skipOrientationBtn = document.getElementById('skip-orientation-btn');
+let testStarted = false;
+let orientationCheckInterval = null;
+let isManualSkip = false;
+
+const portraitQuery = window.matchMedia("(orientation: portrait)");
+const landscapeQuery = window.matchMedia("(orientation: landscape)");
+
+function checkOrientation() {
+  if (!testStarted || isManualSkip) { 
+    rotateOverlay.classList.remove('show'); 
+    return; 
+  }
+
+  let isPortrait = portraitQuery.matches;
+  
+  if (!portraitQuery.matches && !landscapeQuery.matches) {
+    const vv = window.visualViewport;
+    const w = vv ? vv.width : window.innerWidth;
+    const h = vv ? vv.height : window.innerHeight;
+    isPortrait = h > w;
+  }
+
+  if (isPortrait) {
+    rotateOverlay.classList.add('show');
+  } else {
+    rotateOverlay.classList.remove('show');
+  }
+}
+
+portraitQuery.addEventListener('change', checkOrientation);
+landscapeQuery.addEventListener('change', checkOrientation);
+window.addEventListener('resize', checkOrientation);
+window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 400));
+
+skipOrientationBtn.addEventListener('click', () => {
+  isManualSkip = true;
+  checkOrientation();
+});
+
+/* ================================================================
+   二、背景：星云光斑（CSS 氛围层）+ 星尘 / 流萤 / 流星（Canvas 层）
+   ================================================================ */
+(function initBackdrop() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const soft = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let W = 0, H = 0;
+  let dust = [], flies = [], meteors = [], sprites = null;
+  let lastTime = performance.now();
+  let nextMeteor = 1600;
+  let speed = 0.6, flyAlpha = 0.5, meteorRate = 0.45;
+
+  function makeGlow(rgb, size) {
+    const off = document.createElement('canvas');
+    off.width = off.height = size;
+    const g = off.getContext('2d');
+    const c = size / 2;
+    const grd = g.createRadialGradient(c, c, 0, c, c, c);
+    grd.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',1)');
+    grd.addColorStop(0.22, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.7)');
+    grd.addColorStop(0.55, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.16)');
+    grd.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, size, size);
+    return off;
+  }
+
+  function build() {
+    // 星尘：远层密集微光 + 近层带光晕的大星
+    dust = [];
+    const count = Math.min(420, Math.round((W * H) / 4200));
+    for (let i = 0; i < count; i++) {
+      const near = Math.random() < 0.26;
+      dust.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: near ? 1.4 + Math.random() * 1.6 : 0.5 + Math.random() * 0.8,
+        a: near ? 0.45 + Math.random() * 0.4 : 0.14 + Math.random() * 0.3,
+        ph: Math.random() * Math.PI * 2,
+        tw: 0.6 + Math.random() * 1.8,
+        vy: near ? -0.010 - Math.random() * 0.016 : -0.003 - Math.random() * 0.006,
+        near: near
+      });
+    }
+    // 流萤：缓慢上浮、左右摆动的柔光团
+    flies = [];
+    const flyCount = Math.min(80, Math.round((W * H) / 24000));
+    for (let i = 0; i < flyCount; i++) {
+      flies.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 5 + Math.random() * 16,
+        vx: (Math.random() - 0.5) * 0.014,
+        vy: -0.006 - Math.random() * 0.018,
+        a: 0.12 + Math.random() * 0.35,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.0006 + Math.random() * 0.0012,
+        violet: Math.random() < 0.34
+      });
+    }
+  }
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function spawnMeteor() {
+    const fromLeft = Math.random() < 0.5;
+    const angle = (fromLeft ? 0.4 : Math.PI - 0.4) + (Math.random() - 0.5) * 0.24;
+    const sp = (soft ? 520 : 780) + Math.random() * 420;
+    meteors.push({
+      x: fromLeft ? -60 : W + 60,
+      y: Math.random() * H * 0.55,
+      vx: Math.cos(angle) * sp,
+      vy: Math.sin(angle) * sp * 0.55,
+      len: 90 + Math.random() * 130,
+      life: 1500 + Math.random() * 800,
+      age: 0
+    });
+  }
+
+  function loop(now) {
+    const dt = Math.min(now - lastTime, 46);
+    lastTime = now;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 星尘
+    for (let i = 0; i < dust.length; i++) {
+      const d = dust[i];
+      d.ph += d.tw * dt * 0.0014;
+      d.y += d.vy * dt * speed;
+      if (d.y < -8) { d.y = H + 8; d.x = Math.random() * W; }
+      const tw = 0.55 + 0.45 * Math.sin(d.ph);
+      ctx.globalAlpha = Math.min(1, d.a * tw * (0.8 + flyAlpha * 0.4));
+      if (d.near) {
+        const size = d.r * 7;
+        ctx.drawImage(sprites.dust, d.x - size / 2, d.y - size / 2, size, size);
+      } else {
+        ctx.fillStyle = '#d5ecff';
+        ctx.fillRect(d.x, d.y, d.r, d.r);
+      }
+    }
+
+    // 流萤
+    for (let i = 0; i < flies.length; i++) {
+      const f = flies[i];
+      f.ph += f.sp * dt;
+      const sway = Math.sin(f.ph * 1.7) * 0.008;
+      f.x += (f.vx + sway) * dt * speed;
+      f.y += f.vy * dt * speed;
+      if (f.y < -40) { f.y = H + 40; f.x = Math.random() * W; }
+      if (f.x < -40) f.x = W + 40;
+      if (f.x > W + 40) f.x = -40;
+      const breathe = 0.55 + 0.45 * Math.sin(f.ph * 2.1);
+      ctx.globalAlpha = f.a * breathe * flyAlpha;
+      const img = f.violet ? sprites.violet : sprites.cold;
+      ctx.drawImage(img, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+    }
+
+    // 流星
+    if (!soft && now > nextMeteor) {
+      spawnMeteor();
+      nextMeteor = now + (3200 + Math.random() * 5600) / Math.max(0.45, meteorRate);
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.age += dt;
+      m.x += m.vx * dt / 1000;
+      m.y += m.vy * dt / 1000;
+      if (m.age > m.life || m.x < -180 || m.x > W + 180 || m.y > H + 180) { meteors.splice(i, 1); continue; }
+      const fade = 1 - m.age / m.life;
+      const nx = m.x - m.vx * 0.08;
+      const ny = m.y - m.vy * 0.08;
+      const grd = ctx.createLinearGradient(m.x, m.y, nx, ny);
+      grd.addColorStop(0, 'rgba(225,245,255,' + (0.8 * fade).toFixed(3) + ')');
+      grd.addColorStop(0.35, 'rgba(140,205,255,' + (0.3 * fade).toFixed(3) + ')');
+      grd.addColorStop(1, 'rgba(120,170,255,0)');
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 1.7, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(235,250,255,' + (0.9 * fade).toFixed(3) + ')';
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(loop);
+  }
+
+  // 场景切换：答题偏冷蓝、结果页用类型主色，整体亮度与流星频率一起变
+  function setScene(name, accent) {
+    const b = document.body;
+    b.classList.remove('scene-start', 'scene-quiz', 'scene-result');
+    b.classList.add('scene-' + name);
+    if (accent) b.style.setProperty('--accent-rgb', accent);
+    else b.style.removeProperty('--accent-rgb');
+    if (name === 'result') { speed = 1.5; flyAlpha = 1; meteorRate = 1.8; }
+    else if (name === 'quiz') { speed = 1; flyAlpha = 0.9; meteorRate = 1; }
+    else { speed = 0.6; flyAlpha = 0.5; meteorRate = 0.45; }
+  }
+  window.setBackdropScene = setScene;
+
+  sprites = {
+    dust: makeGlow([210, 240, 255], 32),
+    cold: makeGlow([120, 210, 255], 48),
+    violet: makeGlow([172, 140, 255], 48)
+  };
+  resize();
+  setScene('start');
+  requestAnimationFrame(loop);
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 180); });
+})();
+
+/* ================================================================
+   三、数据与题库 (路径已精准匹配你的带括号文件名)
+   ================================================================ */
+const MBTI_TYPES = {
+  INFP: { title: '调停者 · 温柔的理想主义者', desc: '你像一颗安静的星，心里装着浩瀚宇宙。敏感、真诚、忠于内心的价值观。你用温柔对抗世界的坚硬，在理想与现实之间，始终寻找那个让自己安心的答案。', strengths: '共情力极强、富有创造力、忠于自我、包容度高', weaknesses: '容易过度内耗、过于理想化、行动力有时不足', love: '渴望灵魂契合的深度连接，慢热但极其忠诚，需要独处空间来恢复能量。', careers: '作家、心理咨询师、插画师、独立音乐人', comm: '倾向于倾听和共情，表达含蓄，很少直接批评他人，喜欢用文字或艺术表达内心。', growth: '试着把想法落地为具体行动，接受世界的不完美，学会在必要时表达自己的愤怒和边界。', video: 'videos/INFP.mp4', sins: { pride: 30, envy: 45, wrath: 35, sloth: 60, greed: 20, gluttony: 40, lust: 55 } },
+  INFJ: { title: '提倡者 · 沉默的理想主义者', desc: '你安静却有力量。能敏锐地读懂别人的情绪，也执着于自己认定的意义。你渴望深度连接，讨厌浮于表面的社交。看似温和，内心却有一份近乎固执的理想主义。', strengths: '洞察力极强、有远见、充满同情心、原则性强', weaknesses: '完美主义、容易精神内耗、有时过于固执', love: '追求极致的真诚与精神共鸣，不轻易交心，一旦认定就毫无保留。', careers: '人力资源、心理咨询师、教育工作者、公益组织者', comm: '沟通充满隐喻和深意，善于捕捉潜台词。通常很温和，但被触及底线时会非常坚定。', growth: '不要试图拯救所有人，留出时间照顾自己的身体和情绪。允许自己做一个“普通人”。', video: 'videos/INFJ.mp4', sins: { pride: 40, envy: 50, wrath: 35, sloth: 40, greed: 25, gluttony: 30, lust: 50 } },
+  ENFP: { title: '竞选者 · 会走路的火焰', desc: '你是一团会走路的火焰。好奇心旺盛，热情来得快去得也快，却总能在人群里点亮气氛。你害怕被束缚，喜欢可能性多过确定性。真诚、跳脱、容易共情。', strengths: '热情洋溢、极具感染力、脑洞大开、善于交际', weaknesses: '容易三分钟热度、缺乏条理、过度承诺', love: '追求浪漫与新鲜感，需要强烈的精神共鸣，容易上头但也需要自由。', careers: '广告创意、公关、市场营销、编剧', comm: '表达丰富且极具感染力，肢体语言很多，善于活跃气氛，但有时会偏离重点。', growth: '建立规律的作息和计划，学会完成一件事再开启下一件。在关系中设立合理的边界。', video: 'videos/ENFP.mp4', sins: { pride: 50, envy: 45, wrath: 45, sloth: 55, greed: 40, gluttony: 55, lust: 70 } },
+  ENFJ: { title: '主人公 · 天生的引路人', desc: '你天生会照顾人。能敏锐察觉团队里每个人的状态，并让大家朝同一个方向走。你热心、有感染力，常常把别人的需要放在自己前面。', strengths: '极具领导力、善解人意、善于鼓舞他人、责任心强', weaknesses: '容易忽视自身需求、过度干涉他人、渴望被认可', love: '在关系中扮演照顾者和引导者，极度渴望双向奔赴和被需要的感觉。', careers: '教师、团队管理、公关、活动策划', comm: '极具说服力和同理心，善于协调矛盾，说话得体，但也容易报喜不报忧。', growth: '学会倾听自己内心的声音，不要过度依赖外界的正面反馈。允许自己偶尔“自私”一点。', video: 'videos/ENFJ.mp4', sins: { pride: 55, envy: 50, wrath: 40, sloth: 30, greed: 45, gluttony: 50, lust: 60 } },
+  INTP: { title: '逻辑学家 · 行走的思考机器', desc: '你的大脑是一台不停运转的机器。喜欢拆解问题、追问本质，对“为什么”的兴趣远大于“怎么办”。你不擅长寒暄，却能在自己感兴趣的领域钻得很深。', strengths: '逻辑严密、客观理智、富有探索精神、不随波逐流', weaknesses: '不善表达情感、容易陷入拖延、过度分析', love: '很难察觉他人的情绪，但会用实际行动和分享知识来表达爱意。', careers: '程序员、数据分析师、科研人员、系统架构师', comm: '直切要害，注重逻辑严密性。不喜欢无效寒暄，遇到感兴趣的话题能滔滔不绝。', growth: '多关注身边人的情绪需求，有时候“感觉”比“逻辑”更重要。逼自己把想法付诸实践。', video: 'videos/INTP.mp4', sins: { pride: 65, envy: 30, wrath: 25, sloth: 70, greed: 40, gluttony: 45, lust: 35 } },
+  INTJ: { title: '建筑师 · 藏在沉默里的野心', desc: '你习惯站在更远的地方看问题。目标清晰，逻辑缜密，讨厌无效的讨论和反复的犹豫。你的野心藏在沉默里，靠一步步的执行兑现。', strengths: '战略眼光、高度独立、执行力极强、理性果断', weaknesses: '过于冷漠、傲慢、难以接受批评、不擅长处理情绪', love: '非常独立，不会轻易陷入恋爱，需要伴侣有足够的智慧和独立空间。', careers: '战略规划、投资分析师、企业高管、科学家', comm: '精准、高效、一针见血。讨厌废话和情绪发泄，倾向于通过解决问题来回应他人。', growth: '学会示弱，试着理解“情绪”也是一种真实数据。在追求效率的同时，给身边人留一点温度。', video: 'videos/INTJ.mp4', sins: { pride: 75, envy: 40, wrath: 40, sloth: 25, greed: 65, gluttony: 45, lust: 35 } },
+  ENTP: { title: '辩论家 · 灵感的永动机', desc: '你脑子里永远有新的点子。喜欢挑战规则，享受思维的碰撞，一张嘴就能把平凡的话题聊出花来。你讨厌重复和无聊，容易半途转向下一个目标。', strengths: '思维敏捷、善于创新、适应力强、富有挑战精神', weaknesses: '喜欢抬杠、缺乏耐心、难以坚持到底', love: '充满趣味和智力交锋，需要伴侣能接住他们的梗，不能过于沉闷。', careers: '创业者、律师、产品经理、咨询顾问', comm: '喜欢用辩论和头脑风暴来交流，常常出其不意，有时为了赢而争论，忽略了听者的感受。', growth: '学会把好点子落实到底。在交流中多肯定别人，少一些“但是”，照顾他人的情绪底线。', video: 'videos/ENTP.mp4', sins: { pride: 70, envy: 30, wrath: 50, sloth: 45, greed: 55, gluttony: 50, lust: 60 } },
+  ENTJ: { title: '指挥官 · 天生的掌控者', desc: '你天生想掌控局面。目标明确，行动果断，能在混乱中迅速理出头绪并推动所有人往前走。你不怕冲突，也不怕承担责任。', strengths: '极强的组织能力、果断、自信、战略执行力', weaknesses: '专横霸道、缺乏耐心、容易忽视他人情感', love: '高度目标导向，寻找能并肩作战的伴侣，不擅长处理无意义的情绪纠葛。', careers: '企业高管、项目经理、创业合伙人、律师', comm: '下达指令般直接，气场强大，不容置疑。效率极高，但有时会给人带来压迫感。', growth: '放慢脚步，听听团队和家人的意见。尝试在命令之外，多用“邀请”和“感谢”的语气。', video: 'videos/ENTJ.mp4', sins: { pride: 80, envy: 40, wrath: 65, sloth: 20, greed: 75, gluttony: 55, lust: 55 } },
+  ISFP: { title: '探险家 · 安静的自由主义者', desc: '你活得安静而自我。不喜欢被安排，也不太爱争辩，只想按自己的节奏感受生活。你对美很敏感，可能在一首歌、一场日落里获得巨大满足。', strengths: '艺术感知力强、温柔善良、包容度高、活在当下', weaknesses: '容易逃避冲突、缺乏长远规划、容易情绪化', love: '细腻且注重当下的感受，不喜欢被束缚，需要伴侣给予足够的审美和自由空间。', careers: '艺术家、设计师、厨师、摄影师', comm: '温和且注重分寸，不喜欢正面冲突，更多用行动而不是语言来传达善意。', growth: '试着为未来做一些小规划。在冲突中勇敢表达自己的真实需求，不要总是委屈自己去迎合。', video: 'videos/ISFP.mp4', sins: { pride: 25, envy: 40, wrath: 45, sloth: 60, greed: 20, gluttony: 60, lust: 65 } },
+  ISFJ: { title: '守卫者 · 默默托底的人', desc: '你是那种默默把事情做好的人。记得朋友的生日，记得谁不爱吃香菜，习惯用行动而不是语言表达关心。你可靠、耐心、有责任感。', strengths: '极具耐心、细致可靠、有奉献精神、注重细节', weaknesses: '容易过度妥协、缺乏主见、不善于拒绝', love: '在感情中极为忠诚和体贴，习惯默默付出，非常看重家庭的安稳。', careers: '护士、行政主管、教师、会计', comm: '委婉、体贴，常常先考虑别人的感受，倾向于用实际的服务行为来代替甜言蜜语。', growth: '学会说“不”，不要把所有重担都扛在自己身上。你的需求同样重要，要勇敢地提出来。', video: 'videos/ISFJ.mp4', sins: { pride: 25, envy: 50, wrath: 30, sloth: 40, greed: 20, gluttony: 50, lust: 40 } },
+  ESFP: { title: '表演者 · 走到哪亮到哪', desc: '你走到哪儿，哪儿就有笑声。喜欢新鲜、喜欢热闹，享受当下多过规划未来。你情绪来得直接，喜欢就说，难过也不藏着。', strengths: '极具活力、擅长交际、乐观开朗、敏锐感知当下', weaknesses: '容易冲动消费、缺乏长远规划、容易感到无聊', love: '热情直接，喜欢制造浪漫和惊喜，需要伴侣能够提供持续的新鲜感。', careers: '演员、主播、公关、活动主持人', comm: '生动、活泼、极具画面感，善于讲故事和调节气氛，但不喜欢深奥严肃的探讨。', growth: '培养理财和长期规划的习惯。在冲动行事前，给自己三分钟的冷静期。', video: 'videos/ESFP.mp4', sins: { pride: 50, envy: 40, wrath: 55, sloth: 60, greed: 50, gluttony: 75, lust: 80 } },
+  ESFJ: { title: '执政官 · 团队的黏合剂', desc: '你是团队里的黏合剂。热心、周到，总记得照顾每个人的感受，也乐于为集体付出。你重视关系和归属感，需要被认可。', strengths: '沟通协调力强、充满关怀、有责任感、极具亲和力', weaknesses: '过于在意他人眼光、害怕冲突、情绪容易受外界影响', love: '感情中是完美的照顾者，极度需要陪伴和情绪反馈，受不了冷暴力。', careers: '客户经理、护士、人力资源、行政', comm: '热情周到，非常关注他人的反应。常常为了维持和谐而委屈自己，害怕被讨厌。', growth: '不需要所有人喜欢你，做真实的自己更重要。将注意力更多地放在自身的成长上。', video: 'videos/ESFJ.mp4', sins: { pride: 40, envy: 60, wrath: 45, sloth: 40, greed: 30, gluttony: 55, lust: 50 } },
+  ISTP: { title: '鉴赏家 · 话少手稳的行动派', desc: '你话不多，但手上功夫很稳。遇到问题习惯自己琢磨，先动手试试再说。你不喜欢情绪化的场面，讨厌被管着，追求自由和实用。', strengths: '冷静客观、动手能力强、危机处理能力极佳、实用主义', weaknesses: '不善表达、容易冷漠、容易沉迷个人爱好', love: '不喜欢黏腻的依恋，需要有各自的独立空间，行动多于言辞。', careers: '工程师、飞行员、机械师、数据分析师', comm: '极为简洁，能用行动解决绝不动嘴。讨厌长篇大论和情绪发泄，喜欢就事论事。', growth: '试着用语言向重要的人表达你的在乎。在团队中多一点耐心，不要觉得别人都太慢。', video: 'videos/ISTP.mp4', sins: { pride: 60, envy: 25, wrath: 60, sloth: 55, greed: 45, gluttony: 50, lust: 45 } },
+  ISTJ: { title: '物流师 · 说到就做到的人', desc: '你是那种说到就一定做到的人。重视规则、秩序和承诺，做事有条理，讨厌临时变卦。你不太表达情绪，却用可靠撑起了身边人的生活。', strengths: '极度可靠、严谨负责、做事有条理、注重承诺', weaknesses: '固执死板、难以变通、缺乏创新和浪漫', love: '非常稳定和长情，不喜欢变动，承诺了就是一辈子，但可能缺乏浪漫惊喜。', careers: '财务审计、公务员、项目经理、法务', comm: '有一说一，实事求是。不喜欢夸夸其谈，发消息往往极其严谨，不带表情包。', growth: '尝试接受计划外的小变化。多表达一点感性的话语，偶尔给自己和伴侣制造一点小浪漫。', video: 'videos/ISTJ.mp4', sins: { pride: 55, envy: 30, wrath: 50, sloth: 20, greed: 55, gluttony: 55, lust: 30 } },
+  ESTP: { title: '企业家 · 活在当下的破局者', desc: '你活在当下，反应极快。喜欢刺激和挑战，讨厌拖泥带水，遇到问题第一反应是“先干起来”。你社交能力强，能把尴尬的场面轻松化解。', strengths: '行动力极强、极具胆识、反应迅速、擅长破局', weaknesses: '容易冲动冒险、缺乏耐心、做事容易半途而废', love: '喜欢追求刺激和征服感，直来直去，极具荷尔蒙气息，但有时容易忽略对方感受。', careers: '销售总监、创业者、危机公关、演员', comm: '直接了当，幽默风趣。喜欢用调侃的方式沟通，但要注意不要触碰别人的雷区。', growth: '行动前先思考后果。多一点对长远目标的耐心，不要总是靠“刺激”来驱动自己。', video: 'videos/ESTP.mp4', sins: { pride: 65, envy: 30, wrath: 70, sloth: 40, greed: 65, gluttony: 75, lust: 80 } },
+  ESTJ: { title: '总经理 · 把混乱理成秩序', desc: '你务实、果断，天生适合管事。重视效率和结果，讨厌含糊其辞和拖沓。你说话直接，做事有章法，能把混乱的局面理顺。', strengths: '强大的统筹能力、务实高效、果断负责、规则意识强', weaknesses: '过于强势、喜欢说教、有时过于功利', love: '务实且有担当，习惯用安排好一切来表达爱，但可能会让伴侣感到缺乏情感沟通。', careers: '总经理、项目经理、财务总监、行政主管', comm: '条理清晰，习惯给出明确的指令和建议，喜欢掌控局面，有时会显得过于严厉。', growth: '放下“我都是对的”的执念。在沟通时多用“我觉得”而不是“你应该”，学会欣赏不确定性。', video: 'videos/ESTJ.mp4', sins: { pride: 75, envy: 40, wrath: 65, sloth: 20, greed: 70, gluttony: 60, lust: 45 } }
+};
+
+/* 结果页场景主色：决定背景光晕与点缀色，按人格类型区分 */
+const TYPE_ACCENT = {
+  INFP: '122, 196, 255', INFJ: '150, 164, 255', ENFP: '255, 178, 122', ENFJ: '255, 160, 172',
+  INTP: '126, 220, 214', INTJ: '128, 150, 255', ENTP: '118, 202, 255', ENTJ: '255, 190, 110',
+  ISFP: '255, 168, 204', ISFJ: '188, 208, 255', ESFP: '255, 202, 120', ESFJ: '255, 172, 150',
+  ISTP: '150, 226, 200', ISTJ: '172, 200, 226', ESTP: '255, 170, 132', ESTJ: '255, 206, 120'
+};
+
+const SIN_META = [
+  { key: 'pride', name: '傲慢', en: 'Pride', color: '#a78bfa' }, { key: 'envy', name: '嫉妒', en: 'Envy', color: '#4ade80' },
+  { key: 'wrath', name: '暴怒', en: 'Wrath', color: '#f87171' }, { key: 'sloth', name: '懒惰', en: 'Sloth', color: '#94a3b8' },
+  { key: 'greed', name: '贪婪', en: 'Greed', color: '#fbbf24' }, { key: 'gluttony', name: '暴食', en: 'Gluttony', color: '#fb923c' },
+  { key: 'lust', name: '色欲', en: 'Lust', color: '#f472b6' }
+];
+
+/* 与你合拍的名人：同一类型的代表人物 + 气场最搭的类型 */
+const FAME_DATA = {
+  INFP: { match: ['ENFP', 'ENFJ'], people: [
+    { name: '王家卫', role: '导演', line: '把说不出口的情绪，藏进光影里' },
+    { name: '村上春树', role: '作家', line: '在孤独里写出了一整个温柔的宇宙' },
+    { name: '莎士比亚', role: '剧作家', line: '用想象力造出了整个人间' },
+    { name: '约翰尼·德普', role: '演员', line: '不按常理出牌的浪漫主义者' }
+  ] },
+  INFJ: { match: ['ENFP', 'ENTP'], people: [
+    { name: '宫崎骏', role: '动画导演', line: '用理想主义温柔地对抗世界' },
+    { name: '马丁·路德·金', role: '民权领袖', line: '为一个更好的愿景坚持到底' },
+    { name: '特蕾莎修女', role: '慈善家', line: '把慈悲变成了具体的行动' },
+    { name: '卡尔·荣格', role: '心理学家', line: '一生都在凝视人的内心' }
+  ] },
+  ENFP: { match: ['INFJ', 'INTJ'], people: [
+    { name: '华特·迪士尼', role: '动画制片人', line: '把童年的想象变成了一座王国' },
+    { name: '罗宾·威廉姆斯', role: '演员', line: '用笑声接住了所有人的情绪' },
+    { name: '马克·吐温', role: '作家', line: '幽默、自由、从不给自己设边界' },
+    { name: '罗永浩', role: '创业者', line: '永远有下一个让人兴奋的点子' }
+  ] },
+  ENFJ: { match: ['INFP', 'ISFP'], people: [
+    { name: '巴拉克·奥巴马', role: '美国前总统', line: '天生能把人心聚到同一个方向' },
+    { name: '何炅', role: '主持人', line: '照顾到每一个人的体面' },
+    { name: '奥普拉', role: '主持人', line: '用共情力改变了无数人的人生' },
+    { name: '董宇辉', role: '主播', line: '把讲述变成了照亮别人的光' }
+  ] },
+  INTP: { match: ['ENTJ', 'ENFJ'], people: [
+    { name: '爱因斯坦', role: '物理学家', line: '一生都在追问“为什么”' },
+    { name: '比尔·盖茨', role: '企业家', line: '习惯用逻辑重新构建世界' },
+    { name: '查尔斯·达尔文', role: '生物学家', line: '用观察拆解了生命的谜题' },
+    { name: '谢尔顿', role: '《生活大爆炸》', line: '智商满格、情商待机（虚构角色）' }
+  ] },
+  INTJ: { match: ['ENFP', 'ENTP'], people: [
+    { name: '埃隆·马斯克', role: '企业家', line: '把未来当成一份待执行的计划' },
+    { name: '尼采', role: '哲学家', line: '一个人站在思想的高处' },
+    { name: '史蒂芬·霍金', role: '物理学家', line: '用理性抵达了宇宙的边缘' },
+    { name: '诸葛亮', role: '战略家', line: '未出茅庐，已定三分天下' }
+  ] },
+  ENTP: { match: ['INFJ', 'INTJ'], people: [
+    { name: '苏格拉底', role: '哲学家', line: '用提问把世界问出裂缝' },
+    { name: '托马斯·爱迪生', role: '发明家', line: '失败一万次也要再试一次' },
+    { name: '奥斯卡·王尔德', role: '作家', line: '一句话就能把规矩拆掉' },
+    { name: '托尼·斯塔克', role: '漫威角色', line: '边抬杠边拯救世界（虚构角色）' }
+  ] },
+  ENTJ: { match: ['INTP', 'INFP'], people: [
+    { name: '拿破仑', role: '军事家', line: '目标一旦确定，就只谈执行' },
+    { name: '史蒂夫·乔布斯', role: '企业家', line: '用偏执把产品做到极致' },
+    { name: '撒切尔夫人', role: '英国前首相', line: '铁腕、直接、不容置疑' },
+    { name: '秦始皇', role: '帝王', line: '把混乱的天下理成一套秩序' }
+  ] },
+  ISFP: { match: ['ENFJ', 'ESFJ'], people: [
+    { name: '迈克尔·杰克逊', role: '歌手', line: '用身体表达最纯粹的美' },
+    { name: '文森特·梵高', role: '画家', line: '把情绪直接涂在画布上' },
+    { name: '奥黛丽·赫本', role: '演员', line: '安静、优雅、忠于自己的感受' },
+    { name: '王菲', role: '歌手', line: '不解释、不迎合，只唱自己的' }
+  ] },
+  ISFJ: { match: ['ESFP', 'ESTP'], people: [
+    { name: '凯特·米德尔顿', role: '英国王妃', line: '细致周到，把稳定留给身边的人' },
+    { name: '戴安娜王妃', role: '王室成员', line: '把关怀落实到每一个细节' },
+    { name: '南丁格尔', role: '护士', line: '用耐心和秩序照顾每一个生命' },
+    { name: '罗莎·帕克斯', role: '民权运动者', line: '沉默，却极其坚定' }
+  ] },
+  ESFP: { match: ['ISFJ', 'ISTJ'], people: [
+    { name: '玛丽莲·梦露', role: '演员', line: '走到哪里，哪里就是焦点' },
+    { name: '埃尔顿·约翰', role: '歌手', line: '把舞台变成一场狂欢' },
+    { name: '沈腾', role: '演员', line: '用快乐化解所有尴尬' },
+    { name: '麦当娜', role: '歌手', line: '永远活在当下和聚光灯里' }
+  ] },
+  ESFJ: { match: ['ISFP', 'ISTP'], people: [
+    { name: '泰勒·斯威夫特', role: '歌手', line: '把关系和情绪都写成了歌' },
+    { name: '比尔·克林顿', role: '美国前总统', line: '记得每个人的名字和感受' },
+    { name: '珍妮弗·加纳', role: '演员', line: '团队里那个永远在照顾人的人' },
+    { name: '俞敏洪', role: '企业家', line: '把团队当家人一样带' }
+  ] },
+  ISTP: { match: ['ESFJ', 'ENFJ'], people: [
+    { name: '克林特·伊斯特伍德', role: '演员 / 导演', line: '话不多，动手最稳' },
+    { name: '迈克尔·乔丹', role: '篮球运动员', line: '关键时刻只相信动作' },
+    { name: '汤姆·克鲁斯', role: '演员', line: '能自己上，就绝不用替身' },
+    { name: '李小龙', role: '武术家', line: '实用、直接、追求极致效率' }
+  ] },
+  ISTJ: { match: ['ESFP', 'ESTP'], people: [
+    { name: '乔治·华盛顿', role: '美国首任总统', line: '用规则和承诺立起一个国家' },
+    { name: '沃伦·巴菲特', role: '投资人', line: '几十年如一日地做同一件事' },
+    { name: '默克尔', role: '德国前总理', line: '稳定、严谨、说到做到' },
+    { name: '包拯', role: '历史人物', line: '一板一眼，只认规矩' }
+  ] },
+  ESTP: { match: ['ISFJ', 'ISTJ'], people: [
+    { name: '海明威', role: '作家', line: '先把生活过成冒险，再写成书' },
+    { name: '成龙', role: '演员', line: '反应永远比思考快一步' },
+    { name: '贝利', role: '足球运动员', line: '越大的场面，越让他兴奋' },
+    { name: '李宁', role: '运动员 / 企业家', line: '看准机会，立刻出手' }
+  ] },
+  ESTJ: { match: ['ISFP', 'ISTP'], people: [
+    { name: '亨利·福特', role: '企业家', line: '把混乱的作坊变成流水线' },
+    { name: '米歇尔·奥巴马', role: '美国前第一夫人', line: '高效、务实、把事办成' },
+    { name: '朱迪·丹奇', role: '演员', line: '专业到让人完全放心' },
+    { name: '曾国藩', role: '战略家', line: '用制度和纪律带兵' }
+  ] }
+};
+
+const QUESTIONS = [
+  { q: '在一场热闹的聚会结束后，我通常感觉精力充沛，而不是需要独处来“回血”。', scene: 'images/1 (28).png', a: { text: '非常符合', dim: 'E', score: 2 }, b: { text: '比较符合', dim: 'E', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'I', score: 1 }, e: { text: '完全不符合', dim: 'I', score: 2 } },
+  { q: '比起和人聊天，我更享受一个人安静地做自己的事。', scene: 'images/1 (11).png', a: { text: '非常符合', dim: 'I', score: 2 }, b: { text: '比较符合', dim: 'I', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'E', score: 1 }, e: { text: '完全不符合', dim: 'E', score: 2 } },
+  { q: '遇到烦心事时，我的第一反应是找人说出来，而不是自己先消化。', scene: 'images/1 (17).png', a: { text: '非常符合', dim: 'E', score: 2 }, b: { text: '比较符合', dim: 'E', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'I', score: 1 }, e: { text: '完全不符合', dim: 'I', score: 2 } },
+  { q: '在需要频繁和陌生人打交道的场合里，我很快就会感到疲惫。', scene: 'images/1 (2).png', a: { text: '非常符合', dim: 'I', score: 2 }, b: { text: '比较符合', dim: 'I', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'E', score: 1 }, e: { text: '完全不符合', dim: 'E', score: 2 } },
+  { q: '我经常在说话的过程中把想法理清楚，而不是必须先想好再说。', scene: 'images/1 (25).png', a: { text: '非常符合', dim: 'E', score: 2 }, b: { text: '比较符合', dim: 'E', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'I', score: 1 }, e: { text: '完全不符合', dim: 'I', score: 2 } },
+  { q: '如果连续几天没有和人进行有实质内容的交流，我会觉得缺少了什么。', scene: 'images/1 (26).png', a: { text: '非常符合', dim: 'E', score: 2 }, b: { text: '比较符合', dim: 'E', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'I', score: 1 }, e: { text: '完全不符合', dim: 'I', score: 2 } },
+  { q: '比起抽象的理论和可能性，我更信任那些被实际验证过的方法和经验。', scene: 'images/1 (3).png', a: { text: '非常符合', dim: 'S', score: 2 }, b: { text: '比较符合', dim: 'S', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'N', score: 1 }, e: { text: '完全不符合', dim: 'N', score: 2 } },
+  { q: '我经常在别人描述完一件事之后，还在想这件事背后更大的图景或含义。', scene: 'images/1 (20).png', a: { text: '非常符合', dim: 'N', score: 2 }, b: { text: '比较符合', dim: 'N', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'S', score: 1 }, e: { text: '完全不符合', dim: 'S', score: 2 } },
+  { q: '做一件事时，我更享受“把细节做对”的过程，而不是“想出全新的做法”。', scene: 'images/1 (16).png', a: { text: '非常符合', dim: 'S', score: 2 }, b: { text: '比较符合', dim: 'S', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'N', score: 1 }, e: { text: '完全不符合', dim: 'N', score: 2 } },
+  { q: '我常常被那些带有隐喻、多重解读空间的表达所吸引。', scene: 'images/1 (8).png', a: { text: '非常符合', dim: 'N', score: 2 }, b: { text: '比较符合', dim: 'N', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'S', score: 1 }, e: { text: '完全不符合', dim: 'S', score: 2 } },
+  { q: '学习新东西时，如果没有清晰的步骤和具体的例子，我会感到不安。', scene: 'images/1 (10).png', a: { text: '非常符合', dim: 'S', score: 2 }, b: { text: '比较符合', dim: 'S', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'N', score: 1 }, e: { text: '完全不符合', dim: 'N', score: 2 } },
+  { q: '比起“现在具体发生了什么”，我更关心“这件事未来可能走向哪里”。', scene: 'images/1 (5).png', a: { text: '非常符合', dim: 'N', score: 2 }, b: { text: '比较符合', dim: 'N', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'S', score: 1 }, e: { text: '完全不符合', dim: 'S', score: 2 } },
+  { q: '做决定时，我首先考虑的是“哪个方案在逻辑上最合理”，而不是“哪个方案让人最舒服”。', scene: 'images/1 (24).png', a: { text: '非常符合', dim: 'T', score: 2 }, b: { text: '比较符合', dim: 'T', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'F', score: 1 }, e: { text: '完全不符合', dim: 'F', score: 2 } },
+  { q: '看到别人难过时，我很难保持客观冷静，情绪会先于分析出现。', scene: 'images/1 (4).png', a: { text: '非常符合', dim: 'F', score: 2 }, b: { text: '比较符合', dim: 'F', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '我更容易被“有道理”说服，而不是被“有感染力”打动。', scene: 'images/1 (13).png', a: { text: '非常符合', dim: 'T', score: 2 }, b: { text: '比较符合', dim: 'T', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'F', score: 1 }, e: { text: '完全不符合', dim: 'F', score: 2 } },
+  { q: '在争论中，我更在意对方有没有感到被尊重，而不是谁的道理更站得住脚。', scene: 'images/1 (27).png', a: { text: '非常符合', dim: 'F', score: 2 }, b: { text: '比较符合', dim: 'F', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '当规则和人情发生冲突时，我倾向于维护规则，哪怕会让具体的人不舒服。', scene: 'images/1 (9).png', a: { text: '非常符合', dim: 'T', score: 2 }, b: { text: '比较符合', dim: 'T', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'F', score: 1 }, e: { text: '完全不符合', dim: 'F', score: 2 } },
+  { q: '别人向我倾诉时，我更自然的反应是陪着感受，而不是帮忙找解决办法。', scene: 'images/1 (14).png', a: { text: '非常符合', dim: 'F', score: 2 }, b: { text: '比较符合', dim: 'F', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '我喜欢事情提前定好，不确定感会让我不舒服。', scene: 'images/1 (19).png', a: { text: '非常符合', dim: 'J', score: 2 }, b: { text: '比较符合', dim: 'J', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'P', score: 1 }, e: { text: '完全不符合', dim: 'P', score: 2 } },
+  { q: '比起按部就班，我更喜欢保留选择的余地，到时候再看。', scene: 'images/1 (22).png', a: { text: '非常符合', dim: 'P', score: 2 }, b: { text: '比较符合', dim: 'P', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'J', score: 1 }, e: { text: '完全不符合', dim: 'J', score: 2 } },
+  { q: '如果一项任务没有明确的截止日期，我很难真正开始推进它。', scene: 'images/1 (7).png', a: { text: '非常符合', dim: 'J', score: 2 }, b: { text: '比较符合', dim: 'J', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'P', score: 1 }, e: { text: '完全不符合', dim: 'P', score: 2 } },
+  { q: '计划被打乱时，我更多感到的是“松了口气”，而不是“烦躁”。', scene: 'images/1 (21).png', a: { text: '非常符合', dim: 'P', score: 2 }, b: { text: '比较符合', dim: 'P', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'J', score: 1 }, e: { text: '完全不符合', dim: 'J', score: 2 } },
+  { q: '我习惯把东西分类放好，哪怕别人觉得没必要。', scene: 'images/1 (23).png', a: { text: '非常符合', dim: 'J', score: 2 }, b: { text: '比较符合', dim: 'J', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'P', score: 1 }, e: { text: '完全不符合', dim: 'P', score: 2 } },
+  { q: '我经常在最后期限的压迫下才进入最佳状态。', scene: 'images/1 (6).png', a: { text: '非常符合', dim: 'P', score: 2 }, b: { text: '比较符合', dim: 'P', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'J', score: 1 }, e: { text: '完全不符合', dim: 'J', score: 2 } },
+  { q: '面对不确定的结果，我通常相信事情最终会朝好的方向发展，不太会提前陷入焦虑。', scene: 'images/1 (18).png', a: { text: '非常符合', dim: 'A', score: 2 }, b: { text: '比较符合', dim: 'A', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '过去做过的决定，我很少反复回想“如果当时选了另一条路会怎样”。', scene: 'images/1 (12).png', a: { text: '非常符合', dim: 'A', score: 2 }, b: { text: '比较符合', dim: 'A', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '别人指出我的错误时，我通常能就事论事，不会因此怀疑自己的能力。', scene: 'images/1 (1).png', a: { text: '非常符合', dim: 'A', score: 2 }, b: { text: '比较符合', dim: 'A', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'T', score: 1 }, e: { text: '完全不符合', dim: 'T', score: 2 } },
+  { q: '即使别人觉得我做得不错，我仍然经常觉得自己可以更好。', scene: 'images/1 (15).png', a: { text: '非常符合', dim: 'T', score: 2 }, b: { text: '比较符合', dim: 'T', score: 1 }, c: { text: '中立 / 不确定', dim: 'N', score: 0 }, d: { text: '不太符合', dim: 'A', score: 1 }, e: { text: '完全不符合', dim: 'A', score: 2 } }
+];
+
+/* ================================================================
+   四、DOM 与状态
+   ================================================================ */
+const startLayer = document.getElementById('start-layer');
+const startBtn = document.getElementById('start-btn');
+const resumeHint = document.getElementById('resume-hint');
+const bgm = document.getElementById('bgm');
+const musicToggle = document.getElementById('music-toggle');
+const quizLayer = document.getElementById('quiz-layer');
+const card = document.getElementById('card');
+const questionText = document.getElementById('question-text');
+const questionIdx = document.getElementById('question-index');
+const progressFill = document.getElementById('progress-fill');
+const optionBtns = Array.from(document.querySelectorAll('.option'));
+const prevBtn = document.getElementById('prev-btn');
+const resetBtn = document.getElementById('reset-btn');
+const characterBox = document.getElementById('character-box');
+
+const typeFlash = document.getElementById('type-flash');
+const typeFlashText = document.getElementById('type-flash-text');
+const typeFlashSub = document.getElementById('type-flash-sub');
+const dissolveCanvas = document.getElementById('dissolve-canvas');
+const dctx = dissolveCanvas.getContext('2d');
+const video = document.getElementById('intro-video');
+const heroVideo = document.getElementById('hero-video');
+const resultAmbient = document.getElementById('result-ambient');
+const landscapeHint = document.getElementById('landscape-hint');
+const resultLayer = document.getElementById('result-layer');
+const restartBtn = document.getElementById('restart-btn');
+const shareBtn = document.getElementById('share-btn');
+const copyBtn = document.getElementById('copy-btn');
+const rewatchBtn = document.getElementById('rewatch-btn');
+const dimList = document.getElementById('dim-list');
+const fameGrid = document.getElementById('fame-grid');
+const fameSub = document.getElementById('fame-sub');
+const fameMatch = document.getElementById('fame-match');
+const badgeRow = document.getElementById('badge-row');
+const sinRadar = document.getElementById('sin-radar');
+const toastEl = document.getElementById('toast');
+const lastResultEl = document.getElementById('last-result');
+
+let currentIndex = 0, answerHistory = [], currentType = '', currentSubtype = '';
+let finished = false, videoStarted = false, videoFallbackTimer = null, musicPlaying = false;
+let currentResult = null, currentSins = {}, inputLocked = false;
+
+const STORAGE_KEY = 'mbti_test_progress_v8';
+const HISTORY_KEY = 'mbti_history_v1';
+
+const DIM_NAME = { E: '外向', I: '内向', S: '实感', N: '直觉', T: '思考', F: '情感', J: '判断', P: '知觉' };
+const DIM_PAIRS = [['E', 'I'], ['S', 'N'], ['T', 'F'], ['J', 'P']];
+
+function saveProgress() {
+  if (currentIndex < QUESTIONS.length) localStorage.setItem(STORAGE_KEY, JSON.stringify({ index: currentIndex, answers: answerHistory }));
+  else localStorage.removeItem(STORAGE_KEY);
+}
+function checkSavedProgress() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      if (data && typeof data.index === 'number' && Array.isArray(data.answers) && data.index < QUESTIONS.length) {
+        startBtn.textContent = '继 续 测 试';
+        resumeHint.style.display = 'block';
+        resumeHint.textContent = `检测到未完成的进度（已完成 ${data.index} / ${QUESTIONS.length} 题）`;
+        currentIndex = data.index; answerHistory = data.answers;
+      }
+    } catch (e) { localStorage.removeItem(STORAGE_KEY); }
+  }
+}
+checkSavedProgress();
+
+/* ---------------------------------------------------------------
+   四、交互增强：音效、Toast、图片预加载、历史成绩
+   --------------------------------------------------------------- */
+let audioCtx = null;
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { try { audioCtx = new AC(); } catch (e) { audioCtx = null; } }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freqStart, freqEnd, duration, volume) {
+  const ac = ensureAudioCtx();
+  if (!ac) return;
+  const t = ac.currentTime;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freqStart, t);
+  osc.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(gain); gain.connect(ac.destination);
+  osc.start(t); osc.stop(t + duration + 0.03);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+const preloadedScenes = new Set();
+function preloadScene(src) {
+  if (!src || preloadedScenes.has(src)) return;
+  preloadedScenes.add(src);
+  const im = new Image();
+  im.src = encodeURI(src);
+}
+
+function readHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch (e) { return []; }
+}
+function saveHistory(fullType) {
+  const list = readHistory().filter(item => item && item.type);
+  const last = list[0];
+  if (last && last.type === fullType && Date.now() - (last.at || 0) < 60000) return;
+  list.unshift({ type: fullType, at: Date.now() });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
+  renderLastResult();
+}
+function renderLastResult() {
+  const list = readHistory();
+  if (!list.length) { lastResultEl.innerHTML = ''; return; }
+  const last = list[0];
+  const base = String(last.type).slice(0, 4);
+  const info = MBTI_TYPES[base] || {};
+  const tagline = (info.title || '').split(' · ')[0];
+  lastResultEl.innerHTML = `上次测评结果：<b>${last.type}</b>${tagline ? ' · ' + tagline : ''}`;
+}
+renderLastResult();
+
+musicToggle.addEventListener('click', () => {
+  if (musicPlaying) { bgm.pause(); musicToggle.classList.add('muted'); }
+  else { bgm.play().catch(() => {}); musicToggle.classList.remove('muted'); }
+  musicPlaying = !musicPlaying;
+});
+
+startBtn.addEventListener('click', () => {
+  testStarted = true;
+  isManualSkip = false;
+
+  const docEl = document.documentElement;
+  if (docEl.requestFullscreen) docEl.requestFullscreen().catch(e => {});
+  else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen().catch(e => {});
+  
+  checkOrientation(); 
+  
+  if (orientationCheckInterval) clearInterval(orientationCheckInterval);
+  orientationCheckInterval = setInterval(checkOrientation, 800);
+
+  bgm.volume = 0.6;
+  bgm.play().then(() => { musicPlaying = true; musicToggle.classList.remove('muted'); }).catch(() => {});
+  heroVideo.classList.add('hide');
+  setTimeout(() => { try { heroVideo.pause(); } catch (e) {} }, 1800);
+  startLayer.classList.add('hide'); quizLayer.classList.add('active'); renderQuestion();
+  if (window.setBackdropScene) window.setBackdropScene('quiz');
+});
+
+/* 题目配图缺失时，在人像区画一张随机星座占位图（每题不同） */
+function drawStarChart(cv) {
+  const host = cv.parentElement;
+  if (!host) return;
+  const w = host.clientWidth || 240;
+  const h = host.clientHeight || 180;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cv.style.width = w + 'px';
+  cv.style.height = h + 'px';
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+
+  const rnd = mulberry32(hashSeed(cv.dataset.seed || 'MBTI'));
+  const cx = w / 2, cy = h / 2;
+  const R = Math.min(w, h) * 0.44;
+
+  // 星云柔光
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, R * 1.7);
+  glow.addColorStop(0, 'rgba(77, 195, 255, 0.18)');
+  glow.addColorStop(0.5, 'rgba(96, 140, 255, 0.07)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(cx, cy, R * 1.7, 0, Math.PI * 2); c.fill();
+
+  // 星座折线
+  const n = 8 + Math.floor(rnd() * 4);
+  const pts = [];
+  let x = cx + (rnd() - 0.5) * R * 0.85;
+  let y = cy + (rnd() - 0.5) * R * 0.85;
+  let dir = rnd() * Math.PI * 2;
+  for (let i = 0; i < n; i++) {
+    pts.push({ x: x, y: y, r: 1.6 + rnd() * 2 });
+    dir += (rnd() - 0.5) * 1.6;
+    const step = R * (0.15 + rnd() * 0.15);
+    x = Math.max(cx - R * 0.94, Math.min(cx + R * 0.94, x + Math.cos(dir) * step));
+    y = Math.max(cy - R * 0.94, Math.min(cy + R * 0.94, y + Math.sin(dir) * step));
+  }
+  // 把随机游走的结果缩放到中心区域，避免星图偏在一角
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    if (pts[i].x < minX) minX = pts[i].x;
+    if (pts[i].x > maxX) maxX = pts[i].x;
+    if (pts[i].y < minY) minY = pts[i].y;
+    if (pts[i].y > maxY) maxY = pts[i].y;
+  }
+  const target = Math.min(w, h) * 0.9;
+  const scale = Math.min(target / Math.max(1, maxX - minX), target / Math.max(1, maxY - minY));
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+  for (let i = 0; i < pts.length; i++) {
+    pts[i].x = (pts[i].x - midX) * scale + cx;
+    pts[i].y = (pts[i].y - midY) * scale + cy;
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    c.beginPath();
+    c.moveTo(pts[i].x, pts[i].y);
+    c.lineTo(pts[i + 1].x, pts[i + 1].y);
+    c.strokeStyle = 'rgba(160, 220, 255, 0.42)';
+    c.lineWidth = 1.1;
+    c.stroke();
+  }
+
+  // 星点（带光晕）
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const halo = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
+    halo.addColorStop(0, 'rgba(255,255,255,1)');
+    halo.addColorStop(0.3, 'rgba(170, 228, 255, 0.55)');
+    halo.addColorStop(1, 'rgba(80, 170, 255, 0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+  }
+
+  // 散落微星
+  for (let i = 0; i < 22; i++) {
+    c.globalAlpha = 0.12 + rnd() * 0.42;
+    c.fillStyle = '#cfe9ff';
+    c.fillRect(cx + (rnd() - 0.5) * w * 0.94, cy + (rnd() - 0.5) * h * 0.94, 1, 1);
+  }
+  c.globalAlpha = 1;
+}
+
+function renderStarPlaceholder(host, seed) {
+  host.innerHTML = '';
+  const cv = document.createElement('canvas');
+  cv.className = 'character-chart';
+  cv.dataset.seed = seed || 'MBTI';
+  host.appendChild(cv);
+  requestAnimationFrame(() => drawStarChart(cv));
+}
+
+window.addEventListener('resize', () => {
+  const list = document.querySelectorAll('.character-chart');
+  for (let i = 0; i < list.length; i++) drawStarChart(list[i]);
+});
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex];
+  questionIdx.textContent = String(currentIndex + 1).padStart(2, '0') + ' / ' + String(QUESTIONS.length).padStart(2, '0');
+  progressFill.style.width = ((currentIndex + 1) / QUESTIONS.length) * 100 + '%';
+  questionText.textContent = q.q;
+  
+  // 关键点：使用 encodeURI 编码带有空格和括号的文件名，确保成功加载
+  const encodedSrc = encodeURI(q.scene);
+
+  characterBox.innerHTML = `<span class="img-loading">图片加载中...</span>`;
+  const loadingText = characterBox.querySelector('.img-loading');
+  const timeoutId = setTimeout(() => { if(loadingText) loadingText.style.opacity = '0'; }, 3000);
+
+  const img = new Image();
+  img.src = encodedSrc;
+  img.className = 'character-img';
+  img.onload = () => {
+    clearTimeout(timeoutId);
+    characterBox.innerHTML = '';
+    characterBox.appendChild(img);
+    setTimeout(() => img.classList.add('loaded'), 10);
+  };
+  img.onerror = () => {
+    clearTimeout(timeoutId);
+    characterBox.innerHTML = '';
+    renderStarPlaceholder(characterBox, 'Q' + currentIndex + '-' + (q.q || '').slice(0, 6));
+  };
+
+  const keys = ['a', 'b', 'c', 'd', 'e'];
+  optionBtns.forEach((btn, i) => {
+    const opt = q[keys[i]];
+    if (opt) { btn.style.display = 'flex'; btn.querySelector('.option-text').textContent = opt.text; }
+    else { btn.style.display = 'none'; }
+  });
+  
+  prevBtn.disabled = (currentIndex === 0);
+
+  // 预加载下一题的配图，切换更顺滑
+  const nextQ = QUESTIONS[currentIndex + 1];
+  if (nextQ) preloadScene(nextQ.scene);
+  inputLocked = false;
+
+  if (document.activeElement) document.activeElement.blur();
+}
+
+prevBtn.addEventListener('click', () => {
+  if (inputLocked) return;
+  if (currentIndex > 0) {
+    playTone(520, 340, 0.12, 0.032);
+    answerHistory.pop(); currentIndex--; saveProgress();
+    card.style.transition = 'none'; card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; void card.offsetWidth;
+    card.style.transition = ''; card.style.opacity = '1'; card.style.transform = 'scale(1)';
+    renderQuestion();
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  if (confirm('确定要重新开始吗？当前进度将丢失。')) {
+    localStorage.removeItem(STORAGE_KEY); currentIndex = 0; answerHistory = [];
+    card.style.transition = 'none'; card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; void card.offsetWidth;
+    card.style.transition = ''; card.style.opacity = '1'; card.style.transform = 'scale(1)';
+    renderQuestion();
+  }
+});
+
+function handleChoice(choiceKey) {
+  if (inputLocked) return;
+  const q = QUESTIONS[currentIndex];
+  const selected = q[choiceKey.toLowerCase()];
+  if (!selected) return;
+  
+  if (document.activeElement) document.activeElement.blur();
+
+  inputLocked = true;
+  // 选中高亮 + 确认音，先给反馈再切题
+  const chosen = optionBtns.filter(b => b.dataset.choice === choiceKey)[0];
+  if (chosen) {
+    chosen.classList.add('picked');
+    setTimeout(() => chosen.classList.remove('picked'), 340);
+  }
+  playTone(660, 980, 0.14, 0.038);
+  if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+
+  answerHistory.push({ dim: selected.dim, score: selected.score });
+  currentIndex++;
+
+  setTimeout(() => {
+    if (currentIndex < QUESTIONS.length) {
+      saveProgress();
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-14px) scale(0.97)';
+      setTimeout(() => {
+        renderQuestion();
+        card.style.transition = 'none';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(16px) scale(0.985)';
+        void card.offsetWidth;
+        card.style.transition = '';
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      }, 280);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+      finishQuiz();
+    }
+  }, 185);
+}
+optionBtns.forEach(btn => { btn.addEventListener('click', () => handleChoice(btn.dataset.choice)); });
+
+/* ================================================================
+   五、计算与后续流程
+   ================================================================ */
+function calcResult() {
+  const coreScore = { E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0 };
+  const identityScore = { A:0, Tb:0 };
+  
+  answerHistory.forEach((ans, idx) => {
+    if (ans.dim === 'N') return; 
+
+    if (idx < 24) {
+      if (coreScore[ans.dim] !== undefined) coreScore[ans.dim] += ans.score;
+    } else {
+      if (ans.dim === 'A') identityScore.A += ans.score;
+      else if (ans.dim === 'T') identityScore.Tb += ans.score;
+    }
+  });
+
+  const type = DIM_PAIRS.map(([l, r]) => coreScore[l] >= coreScore[r] ? l : r).join('');
+  const subtype = identityScore.A >= identityScore.Tb ? 'A' : 'T';
+
+  const dims = DIM_PAIRS.map(([l, r]) => {
+    const lv = coreScore[l], rv = coreScore[r], total = lv + rv;
+    const lp = total === 0 ? 50 : Math.round(lv / total * 100);
+    return { left: l, right: r, lp: lp, rp: 100 - lp };
+  });
+
+  const idTotal = identityScore.A + identityScore.Tb;
+  const idA = idTotal === 0 ? 50 : Math.round(identityScore.A / idTotal * 100);
+
+  return { type, subtype, dims, identity: { A: idA, T: 100 - idA } };
+}
+
+function finishQuiz() {
+  if (orientationCheckInterval) clearInterval(orientationCheckInterval);
+  rotateOverlay.classList.remove('show');
+
+  const r = calcResult(); currentType = r.type; currentSubtype = r.subtype; currentResult = r;
+  card.style.opacity = '0'; card.style.transform = 'scale(0.9)';
+  quizLayer.style.pointerEvents = 'none';
+  setTimeout(() => {
+    quizLayer.classList.remove('active');
+    if (musicPlaying) { bgm.pause(); musicToggle.classList.add('muted'); musicPlaying = false; }
+    playTypeVideo(currentType);
+  }, 500);
+}
+
+function playTypeVideo(type) {
+  const info = MBTI_TYPES[type] || {};
+  // 揭示环节用带片头字的版本；结果页环境循环仍用无字版
+  const src = info.video ? info.video.replace(/\.mp4$/, '_intro.mp4') : '';
+  finished = false; videoStarted = false;
+  if (!src) { setTimeout(() => endVideo(), 500); return; }
+  
+  video.classList.remove('show'); video.muted = true; video.setAttribute('muted', ''); video.src = src; video.load();
+  video.addEventListener('playing', function onPlaying() { 
+    videoStarted = true; 
+    if (window.innerHeight > window.innerWidth) {
+      landscapeHint.classList.add('show');
+      setTimeout(() => { landscapeHint.classList.remove('show'); }, 5000);
+    }
+  }, { once: true });
+  
+  video.oncanplay = function () {
+    video.oncanplay = null; video.classList.add('show');
+    const p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(() => { if (!finished) endVideo(); });
+    clearTimeout(videoFallbackTimer); videoFallbackTimer = setTimeout(() => { if (!videoStarted && !finished) endVideo(); }, 10000);
+  };
+  video.onerror = function () { if (!finished) setTimeout(() => endVideo(), 600); };
+}
+
+function endVideo() {
+  if (finished) return; finished = true; clearTimeout(videoFallbackTimer);
+  try { 
+    video.pause(); 
+    if (document.fullscreenElement) document.exitFullscreen().catch(e => {});
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (e) {}
+  
+  video.classList.remove('show');
+  startResultAmbient((MBTI_TYPES[currentType] || {}).video);
+  landscapeHint.classList.remove('show');
+  setTimeout(() => showTypeFlash(), 600);
+}
+video.addEventListener('ended', endVideo);
+
+/* 开始页氛围影片（INFP 专属，12 秒无缝呼吸循环）+ 结果页环境循环 */
+function initHeroVideo() {
+  heroVideo.src = 'videos/hero-inpf.mp4';
+  const p = heroVideo.play();
+  if (p && typeof p.catch === 'function') p.catch(() => {});
+}
+initHeroVideo();
+
+/* 结果页环境层：类型专属星空海报 + 缓慢推近，比循环视频更轻 */
+function startResultAmbient(src) {
+  if (!src) return;
+  const poster = src.replace('videos/', 'posters/').replace(/\.mp4$/, '.jpg');
+  if (resultAmbient.getAttribute('src') !== poster) resultAmbient.src = poster;
+  resultAmbient.classList.add('show');
+}
+
+function showTypeFlash() {
+  const full = `${currentType}-${currentSubtype}`;
+  typeFlashText.textContent = full;
+  typeFlashSub.textContent = currentSubtype === 'A' ? '坚定型 · 自信、抗压、较少内耗' : '动荡型 · 敏感、追求完美、容易自省';
+  typeFlash.classList.add('show');
+  setTimeout(() => {
+    dissolveType(full, () => { setTimeout(() => showResult(), 200); });
+  }, 2200);
+}
+
+function dissolveType(text, onComplete) {
+  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cx = W / 2, cy = H / 2;
+  const fontSize = Math.min(Math.max(44, W * 0.11), 108);
+  const spacing = fontSize * 0.08;
+  const off = document.createElement('canvas'); off.width = Math.floor(W * dpr); off.height = Math.floor(H * dpr);
+  const octx = off.getContext('2d'); octx.scale(dpr, dpr); octx.textAlign = 'left'; octx.textBaseline = 'middle';
+  octx.font = `200 ${fontSize}px -apple-system, sans-serif`;
+  const chars = Array.from(text), widths = chars.map(ch => octx.measureText(ch).width);
+  let totalWidth = 0; chars.forEach((ch, i) => { totalWidth += widths[i]; if (i < chars.length - 1) totalWidth += spacing; });
+  const grad = octx.createLinearGradient(cx - totalWidth/2, cy, cx + totalWidth/2, cy);
+  grad.addColorStop(0, '#fff'); grad.addColorStop(0.58, '#4dc3ff'); grad.addColorStop(1, '#c9a7ff'); octx.fillStyle = grad;
+  let penX = cx - totalWidth / 2;
+  chars.forEach((ch, i) => { octx.fillText(ch, penX, cy); penX += widths[i] + spacing; });
+
+  const boxW = totalWidth + 60, boxH = fontSize * 1.6;
+  const boxX = Math.max(0, Math.floor(cx - boxW / 2)), boxY = Math.max(0, Math.floor(cy - boxH / 2));
+  const boxX2 = Math.min(W, Math.ceil(cx + boxW / 2)), boxY2 = Math.min(H, Math.ceil(cy + boxH / 2));
+  const imgData = octx.getImageData(0, 0, off.width, off.height), pixels = imgData.data;
+
+  let particles = [], gap = 3;
+  while (true) {
+    particles = [];
+    for (let ly = boxY; ly < boxY2; ly += gap) {
+      for (let lx = boxX; lx < boxX2; lx += gap) {
+        const px = Math.floor(lx * dpr), py = Math.floor(ly * dpr);
+        if (px >= off.width || py >= off.height) continue;
+        const idx = (py * off.width + px) * 4;
+        if (pixels[idx + 3] > 100) {
+          particles.push({ x: lx, y: ly, vx: (Math.random()-0.5)*2.2, vy: (Math.random()-0.5)*2.2 - 0.5, size: 0.9+Math.random()*1.5, life: 1, decay: 0.01+Math.random()*0.015, color: `rgb(${pixels[idx]},${pixels[idx+1]},${pixels[idx+2]})` });
+        }
+      }
+    }
+    if (particles.length <= 3000 || gap >= 8) break; gap += 0.5;
+  }
+
+  typeFlash.classList.add('dissolving');
+  dissolveCanvas.width = Math.floor(W * dpr); dissolveCanvas.height = Math.floor(H * dpr);
+  dissolveCanvas.style.width = W + 'px'; dissolveCanvas.style.height = H + 'px';
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min(now - lastFrame, 32); lastFrame = now; const f = dt / 16.67;
+    dctx.clearRect(0, 0, W, H); let alive = 0;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i]; if (p.life <= 0) continue; alive++;
+      p.x += p.vx*f; p.y += p.vy*f; p.vx *= Math.pow(0.972, f); p.vy *= Math.pow(0.972, f); p.vy -= 0.02*f;
+      p.life -= p.decay*f; if (p.life < 0) p.life = 0;
+      dctx.globalAlpha = p.life; dctx.fillStyle = p.color;
+      dctx.beginPath(); dctx.arc(p.x, p.y, p.size*(0.35+0.65*p.life), 0, Math.PI*2); dctx.fill();
+    }
+    if (alive > 0) requestAnimationFrame(frame);
+    else { dctx.clearRect(0,0,W,H); typeFlash.classList.remove('show','dissolving'); typeFlashText.textContent = ''; typeFlashSub.textContent = ''; onComplete(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showResult() {
+  const info = MBTI_TYPES[currentType] || {};
+  const fullType = `${currentType}-${currentSubtype}`;
+  document.getElementById('result-type').textContent = fullType;
+  document.getElementById('result-subtype').textContent = currentSubtype === 'A' ? '基础类型 ' + currentType + ' · 坚定型（Assertive）' : '基础类型 ' + currentType + ' · 动荡型（Turbulent）';
+  document.getElementById('result-title').textContent = info.title || '';
+  document.getElementById('result-desc').textContent = info.desc || '';
+  document.getElementById('text-strengths').textContent = info.strengths || '';
+  document.getElementById('text-weaknesses').textContent = info.weaknesses || '';
+  document.getElementById('text-love').textContent = info.love || '';
+  document.getElementById('text-careers').textContent = info.careers || '';
+  document.getElementById('text-comm').textContent = info.comm || '';
+  document.getElementById('text-growth').textContent = info.growth || '';
+  renderSins(info.sins || {});
+  renderDims(currentResult ? currentResult.dims : [], currentResult ? currentResult.identity : null);
+  renderFame(currentType);
+  if (window.setBackdropScene) window.setBackdropScene('result', TYPE_ACCENT[currentType]);
+  quizLayer.classList.remove('active');
+  document.getElementById('rb-type').textContent = fullType;
+  document.getElementById('rb-title').textContent = info.title || '';
+  document.getElementById('result-bar').classList.remove('show');
+  resultLayer.scrollTop = 0;
+  resultLayer.classList.add('show');
+  setupResultReveal();
+  saveHistory(fullType);
+  setTimeout(() => { animateSins(); renderRadar(currentSins); launchConfetti(); }, 420);
+}
+
+/* 结果页：滚动到哪一块，哪一块再做入场动画 */
+let resultObserver = null;
+function setupResultReveal() {
+  const targets = resultLayer.querySelectorAll('.info-grid > *, .badge-row, .result-actions');
+  if (resultObserver) { resultObserver.disconnect(); resultObserver = null; }
+  if (!('IntersectionObserver' in window)) {
+    for (let i = 0; i < targets.length; i++) targets[i].classList.add('in');
+    return;
+  }
+  resultObserver = new IntersectionObserver(function (entries) {
+    for (let i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      entries[i].target.classList.add('in');
+      resultObserver.unobserve(entries[i].target);
+    }
+  }, { root: resultLayer, threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+  for (let i = 0; i < targets.length; i++) {
+    targets[i].classList.remove('in');
+    targets[i].classList.add('reveal');
+    resultObserver.observe(targets[i]);
+  }
+}
+
+/* 顶部摘要条：往下滚动后出现，方便随时回看视频或进小游戏 */
+resultLayer.addEventListener('scroll', () => {
+  const bar = document.getElementById('result-bar');
+  if (!resultLayer.classList.contains('show')) { bar.classList.remove('show'); return; }
+  bar.classList.toggle('show', resultLayer.scrollTop > 240);
+}, { passive: true });
+
+document.getElementById('rb-video').addEventListener('click', () => {
+  document.getElementById('result-bar').classList.remove('show');
+  const b = document.getElementById('rewatch-btn');
+  if (b) b.click();
+});
+document.getElementById('rb-game').addEventListener('click', () => {
+  const b = document.getElementById('game-btn');
+  if (b) b.click();
+});
+
+function renderDims(dims, identity) {
+  const rows = dims.map(d => {
+    const leftWin = d.lp >= 50;
+    return `<div class="dim-item">
+      <div class="dim-head"><span class="${leftWin ? 'win' : ''}">${d.left} ${DIM_NAME[d.left]}</span><span class="${leftWin ? '' : 'win'}">${DIM_NAME[d.right]} ${d.right}</span></div>
+      <div class="dim-track"><div class="dim-fill left" data-w="${d.lp}"></div><div class="dim-fill right" data-w="${d.rp}"></div></div>
+      <div class="dim-foot"><span>${d.lp}%</span><span>${d.rp}%</span></div>
+    </div>`;
+  });
+  if (identity) {
+    const leftWin = identity.A >= 50;
+    rows.push(`<div class="dim-item full">
+      <div class="dim-head"><span class="${leftWin ? 'win' : ''}">A 坚定型</span><span class="${leftWin ? '' : 'win'}">动荡型 T</span></div>
+      <div class="dim-track"><div class="dim-fill left" data-w="${identity.A}"></div><div class="dim-fill right" data-w="${identity.T}"></div></div>
+      <div class="dim-foot"><span>${identity.A}%</span><span>${identity.T}%</span></div>
+    </div>`);
+  }
+  dimList.innerHTML = rows.join('');
+  setTimeout(() => { dimList.querySelectorAll('.dim-fill').forEach(el => { el.style.width = el.dataset.w + '%'; }); }, 220);
+}
+
+const FAME_COLORS = [
+  'linear-gradient(135deg, #2f8cff, #4dc3ff)',
+  'linear-gradient(135deg, #8563ff, #c9a7ff)',
+  'linear-gradient(135deg, #00a68f, #4de3c0)',
+  'linear-gradient(135deg, #d69036, #ffd479)'
+];
+
+function renderFame(type) {
+  const data = FAME_DATA[type] || { people: [], match: [] };
+  fameSub.innerHTML = `同为 <b>${type}</b> 的他们，也许和你共享同一种频率`;
+  fameGrid.innerHTML = data.people.map((p, i) => `
+    <div class="fame-card">
+      <div class="fame-avatar" style="background:${FAME_COLORS[i % FAME_COLORS.length]}">${p.name.charAt(0)}</div>
+      <div class="fame-info">
+        <div class="fame-name">${p.name}</div>
+        <div class="fame-role">${p.role}</div>
+        <div class="fame-line">${p.line}</div>
+      </div>
+    </div>`).join('');
+  const chips = (data.match || []).map(t => {
+    const nick = ((MBTI_TYPES[t] || {}).title || '').split(' · ')[0];
+    return `<span class="match-chip">${t}<i>${nick}</i></span>`;
+  }).join('');
+  fameMatch.innerHTML = chips ? `<span class="fame-match-label">气场最搭</span>${chips}` : '';
+}
+
+function renderSins(sins) {
+  currentSins = sins;
+  const sinGrid = document.getElementById('sin-grid'); sinGrid.innerHTML = '';
+  SIN_META.forEach(meta => {
+    const val = Math.max(0, Math.min(100, Number(sins[meta.key]) || 0));
+    const item = document.createElement('div'); item.className = 'sin-item'; item.dataset.value = String(val);
+    item.innerHTML = `<div class="sin-head"><span class="sin-name">${meta.name}<em>${meta.en}</em></span><span class="sin-value">0</span></div><div class="sin-track"><div class="sin-bar" style="background: linear-gradient(90deg, ${meta.color}99, ${meta.color}); box-shadow: 0 0 10px ${meta.color}55;"></div></div>`;
+    sinGrid.appendChild(item);
+  });
+}
+
+function animateSins() {
+  document.querySelectorAll('.sin-item').forEach((item, index) => {
+    const target = Number(item.dataset.value) || 0, bar = item.querySelector('.sin-bar'), valEl = item.querySelector('.sin-value');
+    const delay = index * 60, duration = 1000;
+    setTimeout(() => { bar.style.width = target + '%'; }, delay);
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.min(Math.max((now - start - delay) / duration, 0), 1);
+      valEl.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------------------------------------------------------------
+   六、七宗罪雷达图
+   --------------------------------------------------------------- */
+function renderRadar(sins) {
+  const wrap = sinRadar.parentElement;
+  const boxW = wrap.clientWidth || 250;
+  const boxH = wrap.clientHeight || boxW;
+  const size = Math.max(180, Math.min(boxW, boxH, 300));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sinRadar.width = Math.floor(size * dpr);
+  sinRadar.height = Math.floor(size * dpr);
+  sinRadar.style.width = size + 'px';
+  sinRadar.style.height = size + 'px';
+  const ctx = sinRadar.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const n = SIN_META.length;
+  const cx = size / 2, cy = size / 2, R = size * 0.3;
+  const startAngle = -Math.PI / 2;
+  const angleOf = i => startAngle + i * Math.PI * 2 / n;
+  const values = SIN_META.map(m => Math.max(0, Math.min(100, Number(sins[m.key]) || 0)) / 100);
+
+  function paint(t) {
+    ctx.clearRect(0, 0, size, size);
+
+    // 同心网格
+    for (let ring = 1; ring <= 3; ring++) {
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = angleOf(i), r = R * ring / 3;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.05 + ring * 0.03) + ')';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // 轴线
+    for (let i = 0; i < n; i++) {
+      const a = angleOf(i);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.stroke();
+    }
+
+    // 维度标签
+    ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    SIN_META.forEach((m, i) => {
+      const a = angleOf(i), cos = Math.cos(a), sin = Math.sin(a);
+      const x = cx + cos * (R + 20), y = cy + sin * (R + 20);
+      ctx.textAlign = Math.abs(cos) < 0.25 ? 'center' : (cos > 0 ? 'left' : 'right');
+      ctx.textBaseline = Math.abs(sin) < 0.25 ? 'middle' : (sin > 0 ? 'top' : 'bottom');
+      ctx.fillText(m.name, x, y);
+    });
+
+    // 数据面
+    ctx.beginPath();
+    values.forEach((v, i) => {
+      const a = angleOf(i), r = R * Math.max(0.03, v * t);
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    grad.addColorStop(0, 'rgba(77,195,255,0.38)');
+    grad.addColorStop(1, 'rgba(201,167,255,0.12)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,205,255,0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.shadowColor = 'rgba(77,195,255,0.65)';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 顶点光点
+    values.forEach((v, i) => {
+      const a = angleOf(i), r = R * Math.max(0.03, v * t);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = SIN_META[i].color;
+      ctx.fill();
+    });
+  }
+
+  const start = performance.now(), duration = 1100;
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    paint(1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------------------------------------------------------------
+   七、结果页彩带
+   --------------------------------------------------------------- */
+const confettiCanvas = document.getElementById('confetti-canvas');
+const cctx = confettiCanvas.getContext('2d');
+let confettiParticles = [], confettiRunning = false, confettiLast = 0;
+
+function launchConfetti() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  confettiCanvas.width = Math.floor(W * dpr);
+  confettiCanvas.height = Math.floor(H * dpr);
+  confettiCanvas.style.width = W + 'px';
+  confettiCanvas.style.height = H + 'px';
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ['#4dc3ff', '#c9a7ff', '#ffffff', '#7ce0ff', '#ffd479', '#ff9ec7'];
+  confettiParticles = [];
+  const total = Math.min(140, Math.round(W / 9));
+  for (let i = 0; i < total; i++) {
+    confettiParticles.push({
+      x: W * 0.5 + (Math.random() - 0.5) * W * 0.42,
+      y: H * 0.3 + (Math.random() - 0.5) * 60,
+      vx: (Math.random() - 0.5) * 7,
+      vy: -3 - Math.random() * 6,
+      w: 3 + Math.random() * 5,
+      h: 2 + Math.random() * 3,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.28,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1,
+      decay: 0.0035 + Math.random() * 0.004
+    });
+  }
+  if (!confettiRunning) { confettiRunning = true; confettiLast = 0; requestAnimationFrame(confettiStep); }
+}
+
+function confettiStep(now) {
+  const dt = Math.min(now - (confettiLast || now), 40);
+  confettiLast = now;
+  const f = dt / 16.67;
+  const W = window.innerWidth, H = window.innerHeight;
+  cctx.clearRect(0, 0, W, H);
+  let alive = 0;
+  for (let i = 0; i < confettiParticles.length; i++) {
+    const p = confettiParticles[i];
+    if (p.life <= 0) continue;
+    alive++;
+    p.vy += 0.16 * f;
+    p.vx *= Math.pow(0.985, f);
+    p.vy *= Math.pow(0.995, f);
+    p.x += p.vx * f;
+    p.y += p.vy * f;
+    p.rot += p.vr * f;
+    p.life -= p.decay * f;
+    if (p.life < 0) p.life = 0;
+    cctx.save();
+    cctx.globalAlpha = p.life;
+    cctx.translate(p.x, p.y);
+    cctx.rotate(p.rot);
+    cctx.fillStyle = p.color;
+    cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    cctx.restore();
+  }
+  if (alive > 0) requestAnimationFrame(confettiStep);
+  else { cctx.clearRect(0, 0, W, H); confettiParticles = []; confettiRunning = false; confettiLast = 0; }
+}
+
+/* ---------------------------------------------------------------
+   八、结果分享卡片
+   --------------------------------------------------------------- */
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r);
+  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r);
+  g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+function wrapCanvasText(g, text, x, y, maxWidth, lineHeight, maxLines) {
+  const chars = Array.from(text);
+  const lines = [];
+  let line = '';
+  chars.forEach(ch => {
+    const test = line + ch;
+    if (g.measureText(test).width > maxWidth && line) { lines.push(line); line = ch; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines && shown.length) shown[shown.length - 1] = shown[shown.length - 1] + '…';
+  shown.forEach((l, i) => g.fillText(l, x, y + i * lineHeight));
+}
+
+function drawConstellationWatermark(g, W) {
+  if (!currentGame) return;
+  const stars = currentGame.stars;
+  const box = 700, cx = W / 2, cy = 380;
+  const pos = p => ({ x: cx + (p.x - 0.5) * box, y: cy + (p.y - 0.5) * box });
+  g.save();
+  g.globalAlpha = 0.13;
+  g.lineWidth = 1.6;
+  g.strokeStyle = '#7ccfff';
+  for (let i = 0; i < stars.length - 1; i++) {
+    const a = stars[i], b = stars[i + 1];
+    if (a.state === 'pending' || b.state === 'pending') continue;
+    const pa = pos(a), pb = pos(b);
+    g.beginPath();
+    g.moveTo(pa.x, pa.y);
+    g.lineTo(pb.x, pb.y);
+    g.stroke();
+  }
+  stars.forEach(s => {
+    if (s.state === 'pending') return;
+    const p = pos(s);
+    g.beginPath();
+    g.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+    g.fillStyle = s.lucky ? '#ffd479' : '#bfe8ff';
+    g.fill();
+  });
+  g.restore();
+}
+
+function buildShareCard() {
+  const info = MBTI_TYPES[currentType] || {};
+  const full = `${currentType}-${currentSubtype}`;
+  const W = 1080, H = 1500;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+
+  // 背景
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#061426');
+  bg.addColorStop(0.55, '#04070f');
+  bg.addColorStop(1, '#08040f');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  const glow = g.createRadialGradient(W / 2, 420, 0, W / 2, 420, 640);
+  glow.addColorStop(0, 'rgba(0,140,255,0.42)');
+  glow.addColorStop(0.45, 'rgba(90,60,200,0.18)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+  // 星点
+  for (let i = 0; i < 220; i++) {
+    g.beginPath();
+    g.arc(Math.random() * W, Math.random() * H, Math.random() * 1.8 + 0.4, 0, Math.PI * 2);
+    g.fillStyle = `rgba(180,225,255,${(0.06 + Math.random() * 0.3).toFixed(2)})`;
+    g.fill();
+  }
+
+  // 星座水印
+  if (currentGame) drawConstellationWatermark(g, W);
+
+  // 内边框
+  g.strokeStyle = 'rgba(255,255,255,0.10)';
+  g.lineWidth = 2;
+  g.strokeRect(40, 40, W - 80, H - 80);
+
+  g.textAlign = 'center';
+
+  // 顶部标签
+  g.fillStyle = 'rgba(255,255,255,0.42)';
+  g.font = '500 26px -apple-system, "PingFang SC", sans-serif';
+  g.fillText('M B T I   P E R S O N A L I T Y', W / 2, 190);
+
+  // 主类型
+  const typeGrad = g.createLinearGradient(W * 0.1, 0, W * 0.9, 0);
+  typeGrad.addColorStop(0, '#ffffff');
+  typeGrad.addColorStop(0.55, '#4dc3ff');
+  typeGrad.addColorStop(1, '#c9a7ff');
+  g.fillStyle = typeGrad;
+  g.shadowColor = 'rgba(77,195,255,0.55)';
+  g.shadowBlur = 46;
+  g.font = '200 190px -apple-system, "Helvetica Neue", sans-serif';
+  g.textBaseline = 'middle';
+  g.fillText(full, W / 2, 390);
+  g.shadowBlur = 0;
+  g.textBaseline = 'alphabetic';
+
+  // 标题
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.font = '400 42px -apple-system, "PingFang SC", sans-serif';
+  g.fillText(info.title || '', W / 2, 530);
+
+  // 描述
+  g.fillStyle = 'rgba(255,255,255,0.55)';
+  g.font = '31px -apple-system, "PingFang SC", sans-serif';
+  wrapCanvasText(g, info.desc || '', W / 2, 610, W - 220, 52, 4);
+
+  // 四维倾向
+  let y = 862;
+  (currentResult ? currentResult.dims : []).forEach(d => {
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,0.6)';
+    g.font = '30px -apple-system, "PingFang SC", sans-serif';
+    g.fillText(`${d.left} ${DIM_NAME[d.left]}`, 140, y);
+    g.textAlign = 'right';
+    g.fillText(`${DIM_NAME[d.right]} ${d.right}`, W - 140, y);
+
+    g.fillStyle = 'rgba(255,255,255,0.10)';
+    roundRect(g, 140, y + 20, W - 280, 12, 6); g.fill();
+
+    const barGrad = g.createLinearGradient(140, 0, W - 140, 0);
+    barGrad.addColorStop(0, '#0088ff');
+    barGrad.addColorStop(0.6, '#4dc3ff');
+    barGrad.addColorStop(1, '#b18cff');
+    g.fillStyle = barGrad;
+    roundRect(g, 140, y + 20, Math.max(14, (W - 280) * d.lp / 100), 12, 6); g.fill();
+
+    g.fillStyle = 'rgba(255,255,255,0.38)';
+    g.font = '26px -apple-system, sans-serif';
+    g.textAlign = 'left'; g.fillText(`${d.lp}%`, 140, y + 72);
+    g.textAlign = 'right'; g.fillText(`${d.rp}%`, W - 140, y + 72);
+    y += 118;
+  });
+
+  // 页脚
+  g.textAlign = 'center';
+  if (currentGame) {
+    g.fillStyle = 'rgba(255,205,120,0.8)';
+    g.font = '500 26px -apple-system, "PingFang SC", sans-serif';
+    g.fillText(`${currentGame.badge} · ${currentGame.score} 分`, W / 2, 1322);
+  }
+  g.fillStyle = 'rgba(255,255,255,0.3)';
+  g.font = '26px -apple-system, "PingFang SC", sans-serif';
+  g.fillText('28 道情境题 · 四维偏好 · 七宗罪指数', W / 2, 1370);
+  g.fillStyle = 'rgba(77,195,255,0.8)';
+  g.font = '28px -apple-system, "PingFang SC", sans-serif';
+  g.fillText('MBTI 人格测试 · 沉浸版', W / 2, 1418);
+
+  return cv;
+}
+
+shareBtn.addEventListener('click', () => {
+  if (!currentType) return;
+  const full = `${currentType}-${currentSubtype}`;
+  try {
+    const cv = buildShareCard();
+    cv.toBlob(blob => {
+      if (!blob) { showToast('卡片生成失败，请重试'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MBTI-${full}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('结果卡片已保存到下载目录');
+    }, 'image/png');
+  } catch (e) { showToast('当前浏览器不支持导出图片'); }
+});
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { showToast('复制失败，请手动选择文本'); }
+  ta.remove();
+}
+
+copyBtn.addEventListener('click', () => {
+  if (!currentType) return;
+  const info = MBTI_TYPES[currentType] || {};
+  const full = `${currentType}-${currentSubtype}`;
+  const dimText = (currentResult ? currentResult.dims : [])
+    .map(d => `${d.left} ${DIM_NAME[d.left]} ${d.lp}% / ${DIM_NAME[d.right]} ${d.rp}%`).join('　');
+  const text = `我的 MBTI 类型是 ${full}｜${info.title}\n${info.desc}\n\n【四维倾向】${dimText}\n【核心优势】${info.strengths}\n【推荐职业】${info.careers}\n\n—— MBTI 人格测试 · 沉浸版`;
+  const done = () => showToast('文案已复制，去分享吧');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+});
+
+rewatchBtn.addEventListener('click', () => {
+  if (!currentType) return;
+  document.getElementById('result-bar').classList.remove('show');
+  resultLayer.classList.remove('show');
+  setTimeout(() => { playTypeVideo(currentType); }, 420);
+});
+
+/* ---------------------------------------------------------------
+   九、小游戏：人格星座
+   --------------------------------------------------------------- */
+const BADGE_KEY = 'mbti_badges_v1';
+const BEST_KEY = 'mbti_star_best_v1';
+const DIFF_KEY = 'mbti_star_diff_v1';
+const DIM_LETTER_INDEX = [1, 3, 5, 7];
+
+// 三档难度：判定窗口（占星点存活时间的比例）、星点漂移、容错次数、分数系数
+const DIFFS = {
+  easy:   { label: '轻松', life: 1.35, perfect: 0.56, great: 0.84, drift: 0.45, hp: 12, score: 0.85, desc: '判定宽松 · 允许 12 次失误' },
+  normal: { label: '标准', life: 1.0,  perfect: 0.45, great: 0.75, drift: 1.0,  hp: 8,  score: 1.0,  desc: '标准判定 · 允许 8 次失误' },
+  master: { label: '大师', life: 0.8,  perfect: 0.34, great: 0.64, drift: 1.5,  hp: 5,  score: 1.25, desc: '严苛判定 · 允许 5 次失误' }
+};
+let gDiff = 'normal';
+try { const savedDiff = localStorage.getItem(DIFF_KEY); if (savedDiff && DIFFS[savedDiff]) gDiff = savedDiff; } catch (e) {}
+function diff() { return DIFFS[gDiff]; }
+function bestKey() { return BEST_KEY + '_' + gDiff; }
+
+// 三关分别对应三个可辨识的真实星座：猎户座 / 北斗七星 / 仙后座
+// 坐标归一化，按数组顺序连线；游戏里沿这条路径逐段滑动
+const CONSTELLATIONS = {
+  orion: { name: '猎户座', stars: [
+    [0.485, 0.115], [0.300, 0.205], [0.690, 0.245],
+    [0.625, 0.480], [0.545, 0.455], [0.465, 0.430],
+    [0.365, 0.815], [0.520, 0.575], [0.552, 0.675], [0.585, 0.775],
+    [0.755, 0.760]
+  ] },
+  dipper: { name: '北斗七星', stars: [
+    [0.135, 0.545], [0.235, 0.655], [0.335, 0.715], [0.445, 0.665],
+    [0.475, 0.520], [0.615, 0.475], [0.725, 0.560],
+    [0.845, 0.470], [0.700, 0.345], [0.470, 0.340], [0.315, 0.395]
+  ] },
+  cassiopeia: { name: '仙后座', stars: [
+    [0.105, 0.330], [0.255, 0.635], [0.415, 0.320], [0.565, 0.650],
+    [0.715, 0.330], [0.855, 0.590], [0.775, 0.775], [0.615, 0.835],
+    [0.445, 0.815], [0.275, 0.800], [0.155, 0.610]
+  ] }
+};
+
+// 三关：配色、漂移、节奏逐关升级
+const LEVELS = [
+  { name: '第一关 · 猎户', tag: '猎户座', shape: 'orion', drift: 0, lifeBase: 3000, lifeStep: 110,
+    bg: ['#040a16', '#0a1830'], line: [120, 205, 255], glow: [77, 195, 255], star: [225, 245, 255] },
+  { name: '第二关 · 北斗', tag: '北斗七星', shape: 'dipper', drift: 7, lifeBase: 2400, lifeStep: 100,
+    bg: ['#0d0518', '#1a0a2e'], line: [190, 140, 255], glow: [180, 120, 255], star: [228, 214, 255] },
+  { name: '第三关 · 仙后', tag: '仙后座', shape: 'cassiopeia', drift: 12, lifeBase: 1900, lifeStep: 85,
+    bg: ['#03110d', '#05241c'], line: [90, 255, 210], glow: [60, 240, 200], star: [200, 255, 240] }
+];
+const TOTAL_STARS = LEVELS.reduce((sum, l) => sum + CONSTELLATIONS[l.shape].stars.length, 0);
+const rgbaOf = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+const gameLayer = document.getElementById('game-layer');
+const gameBtn = document.getElementById('game-btn');
+const gameCanvas = document.getElementById('game-canvas');
+const gctx = gameCanvas.getContext('2d');
+const gameStart = document.getElementById('game-start');
+const gameStartBtn = document.getElementById('game-start-btn');
+const gameResultEl = document.getElementById('game-result');
+const gameGrade = document.getElementById('game-grade');
+const gameStats = document.getElementById('game-stats');
+const gameAgainBtn = document.getElementById('game-again-btn');
+const gameKeepBtn = document.getElementById('game-keep-btn');
+const gameCloseBtn = document.getElementById('game-close');
+const hudScore = document.getElementById('hud-score');
+const hudCombo = document.getElementById('hud-combo');
+const hudProgress = document.getElementById('hud-progress');
+const hudBest = document.getElementById('hud-best');
+const gameRecord = document.getElementById('game-record');
+const constPanel = document.getElementById('const-panel');
+const constCanvas = document.getElementById('const-canvas');
+const constCaption = document.getElementById('const-caption');
+const gameLevelText = document.getElementById('game-level-text');
+const lvDots = document.getElementById('lv-dots');
+const gameLevelFlash = document.getElementById('game-level-flash');
+const lvFlashNum = document.getElementById('lv-flash-num');
+const lvFlashName = document.getElementById('lv-flash-name');
+const hudAcc = document.getElementById('hud-acc');
+const hpWrap = document.getElementById('hp-wrap');
+const hpFill = document.getElementById('hp-fill');
+const diffRow = document.getElementById('diff-row');
+const diffDesc = document.getElementById('diff-desc');
+const gameBadgeEl = document.querySelector('#game-result .game-badge');
+
+let gStars = [], gBgStars = [], gRipples = [];
+let gBursts = [], gFloats = [], currentGame = null;
+let gW = 0, gH = 0, gActive = -1, gScore = 0, gCombo = 0, gBestCombo = 0, gHits = 0, gPerfect = 0;
+let gGreat = 0, gGood = 0, gMiss = 0, gHp = 0, gHpMax = 0, gAccSum = 0, gAttempts = 0, gOverByHp = false;
+let gRunning = false, gComplete = false, gLoopRunning = false, gRaf = 0, gRunId = 0;
+let gActivatedAt = 0, gStartedAt = 0, gEndedAt = 0, gCompleteAt = 0, gShift = 0;
+let gScale = 1, gTargetScale = 1, gTargetShift = 0, gLevel = 0, gFlashTimer = 0;
+let gLevelBase = 0, gTheme = LEVELS[0], gBgGrad = null;
+let gSlide = null;          // 当前滑动：{ progress, pointer }
+
+/* 成就标签：localStorage 持久化 */
+function readBadges() {
+  try {
+    const list = JSON.parse(localStorage.getItem(BADGE_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+function renderBadges() {
+  const list = readBadges();
+  if (!list.length) { badgeRow.style.display = 'none'; badgeRow.innerHTML = ''; return; }
+  badgeRow.style.display = 'flex';
+  badgeRow.innerHTML = `<span class="badge-label">已解锁成就</span>` + list.map(n => `<span class="badge-chip">${n}</span>`).join('');
+}
+function unlockBadge(name) {
+  const list = readBadges();
+  if (list.indexOf(name) === -1) {
+    list.unshift(name);
+    localStorage.setItem(BADGE_KEY, JSON.stringify(list.slice(0, 6)));
+  }
+  renderBadges();
+}
+renderBadges();
+
+/* 最高分（按难度分别记录） */
+function readBest() {
+  const v = Number(localStorage.getItem(bestKey()) || 0);
+  return isNaN(v) ? 0 : v;
+}
+function renderBest() { hudBest.textContent = readBest(); }
+renderBest();
+
+/* 星座生成：同一类型每次都是同一座星座 */
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/* 取某一关的星座模板，整体做轻微旋转 / 镜像，让每次不完全一样 */
+function buildShape(name) {
+  const shape = CONSTELLATIONS[name] || CONSTELLATIONS.orion;
+  const rnd = mulberry32(hashSeed((currentType || 'MBTI') + ':' + name));
+  const rot = (rnd() - 0.5) * 0.16;
+  const mirror = rnd() < 0.5 ? -1 : 1;
+  const cos = Math.cos(rot), sin = Math.sin(rot);
+  return shape.stars.map(function (pt) {
+    const x = (pt[0] - 0.5) * mirror;
+    const y = pt[1] - 0.5;
+    return { x: x * cos - y * sin + 0.5, y: x * sin + y * cos + 0.5 };
+  });
+}
+
+function makeBgStars() {
+  const colors = ['#bfe6ff', '#ffffff', '#cfc0ff', '#9fe8ff'];
+  const arr = [];
+  for (let i = 0; i < 150; i++) {
+    arr.push({
+      x: Math.random(), y: Math.random(),
+      r: 0.4 + Math.random() * 1.5,
+      ph: Math.random() * Math.PI * 2,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  return arr;
+}
+
+function gameResize() {
+  const stage = gameCanvas.parentElement;
+  const w = stage.clientWidth || 1;
+  const h = stage.clientHeight || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  gameCanvas.width = Math.round(w * dpr);
+  gameCanvas.height = Math.round(h * dpr);
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gW = w; gH = h;
+  gBgGrad = null;
+}
+function gameBox() { return Math.min(gW, gH) * 0.92; }
+// 后两关的星星会缓慢漂移
+function starOffset(i, now) {
+  const amp = (gTheme.drift || 0) * diff().drift;
+  if (!amp) return { x: 0, y: 0 };
+  return { x: Math.sin(now * 0.0016 + i) * amp, y: Math.cos(now * 0.0011 + i * 1.7) * amp };
+}
+function starPos(p, i, now) {
+  const box = gameBox() * gScale;
+  const off = (typeof i === 'number') ? starOffset(i, now || performance.now()) : { x: 0, y: 0 };
+  return { x: gW / 2 + (p.x - 0.5) * box + off.x, y: gH / 2 + (p.y - 0.5) * box + gShift + off.y };
+}
+function starRadius() { return Math.max(9, Math.min(16, gameBox() * 0.026)); }
+
+function accuracy() { return gAttempts ? gAccSum / gAttempts : 1; }
+function updateHud() {
+  hudScore.textContent = gScore;
+  hudCombo.textContent = gCombo;
+  const passed = gStars.filter(s => s.state === 'done' || s.state === 'missed').length;
+  hudProgress.textContent = (gLevelBase + passed) + ' / ' + TOTAL_STARS;
+  hudAcc.textContent = (accuracy() * 100).toFixed(1) + '%';
+}
+function updateHp() {
+  const pct = gHpMax ? Math.max(0, gHp) / gHpMax * 100 : 100;
+  hpFill.style.width = pct + '%';
+  hpWrap.classList.toggle('low', pct <= 34);
+}
+
+/* 切到某一关：套用该关星座模板、配色与节奏 */
+function setupLevel(lv) {
+  gLevel = lv;
+  gTheme = LEVELS[lv];
+  gStars = buildShape(gTheme.shape).map((p, i) => {
+    const lucky = i > 0 && i % 3 === 2;   // 每三颗里的「命运之星」
+    const base = Math.max(720, gTheme.lifeBase - i * gTheme.lifeStep);
+    return { x: p.x, y: p.y, state: 'pending', lucky: lucky, level: lv, life: base * (lucky ? 0.82 : 1) * diff().life };
+  });
+  gLevelBase = 0;
+  for (let i = 0; i < lv; i++) gLevelBase += CONSTELLATIONS[LEVELS[i].shape].stars.length;
+  gActive = -1;
+  gSlide = null;
+  gScale = 1; gTargetScale = 1; gShift = 0; gTargetShift = 0;
+  gBgGrad = null;
+  updateHud();
+}
+
+function updateLevelHud() {
+  gameLevelText.textContent = LEVELS[gLevel] ? LEVELS[gLevel].name : '';
+  const dots = lvDots.querySelectorAll('i');
+  for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i <= gLevel);
+}
+
+function showLevelFlash(lv) {
+  lvFlashNum.textContent = 'LEVEL ' + (lv + 1);
+  lvFlashName.textContent = (LEVELS[lv] || {}).tag || '';
+  gameLevelFlash.classList.add('show');
+  clearTimeout(gFlashTimer);
+  gFlashTimer = setTimeout(() => gameLevelFlash.classList.remove('show'), 1050);
+}
+
+function gameDraw(now) {
+  if (!gW || !gH) return;
+  // 每关不同的背景界面
+  if (!gBgGrad) {
+    const grd = gctx.createRadialGradient(gW * 0.5, gH * 0.4, 0, gW * 0.5, gH * 0.52, Math.max(gW, gH) * 0.78);
+    grd.addColorStop(0, gTheme.bg[1]);
+    grd.addColorStop(1, gTheme.bg[0]);
+    gBgGrad = grd;
+  }
+  gctx.fillStyle = gBgGrad;
+  gctx.fillRect(0, 0, gW, gH);
+
+  // 结果面板出现时，星座缩小上移，给面板让位
+  gScale += (gTargetScale - gScale) * 0.1;
+  gShift += (gTargetShift - gShift) * 0.1;
+
+  // 背景星空
+  for (let i = 0; i < gBgStars.length; i++) {
+    const b = gBgStars[i];
+    const tw = 0.5 + 0.5 * Math.sin(now * 0.0013 + b.ph);
+    gctx.globalAlpha = 0.08 + tw * 0.4;
+    gctx.fillStyle = b.c;
+    gctx.beginPath();
+    gctx.arc(b.x * gW, b.y * gH, b.r, 0, Math.PI * 2);
+    gctx.fill();
+  }
+  gctx.globalAlpha = 1;
+
+  const R = starRadius();
+
+  // ---------- 星线 ----------
+  // 过程中完全不连线；全部点亮后才逐条显现，最终形成完整星座
+  const revealT = (gComplete && !gOverByHp) ? Math.min(1, (now - gCompleteAt) / 1700) : 0;
+  if (revealT > 0) {
+    const segs = Math.max(1, gStars.length - 1);
+    for (let i = 0; i < segs; i++) {
+      const lead = (i / segs) * 0.68;
+      const local = Math.max(0, Math.min(1, (revealT - lead) / 0.32));
+      if (local <= 0) continue;
+      const pa = starPos(gStars[i], i, now), pb = starPos(gStars[i + 1], i + 1, now);
+      gctx.beginPath();
+      gctx.moveTo(pa.x, pa.y);
+      gctx.lineTo(pa.x + (pb.x - pa.x) * local, pa.y + (pb.y - pa.y) * local);
+      gctx.strokeStyle = rgbaOf(gTheme.line, 0.5 + local * 0.42);
+      gctx.lineWidth = 1.5;
+      gctx.shadowColor = rgbaOf(gTheme.glow, 0.85);
+      gctx.shadowBlur = 12;
+      gctx.stroke();
+      gctx.shadowBlur = 0;
+    }
+  }
+
+  // ---------- 星点 ----------
+  // 没轮到 / 没点到的星一律不显示，只有点亮的星留在画面上
+  for (let i = 0; i < gStars.length; i++) {
+    const s = gStars[i], p = starPos(s, i, now);
+    const revealLocal = (revealT > 0)
+      ? Math.max(0, Math.min(1, (revealT - (i / gStars.length) * 0.62) / 0.3))
+      : 0;
+
+    if (s.state === 'active') {
+      const ratio = Math.min(1, (now - gActivatedAt) / s.life);
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+      const halo = R * (3.2 + pulse * 0.9);
+      const gold = !!s.lucky;
+      const grd = gctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, halo);
+      if (gold) {
+        grd.addColorStop(0, 'rgba(255,232,170,0.55)');
+        grd.addColorStop(0.35, 'rgba(255,190,80,0.22)');
+        grd.addColorStop(1, 'rgba(180,100,0,0)');
+      } else {
+        grd.addColorStop(0, 'rgba(190,240,255,0.5)');
+        grd.addColorStop(0.35, rgbaOf(gTheme.glow, 0.22));
+        grd.addColorStop(1, rgbaOf(gTheme.glow, 0));
+      }
+      gctx.fillStyle = grd;
+      gctx.beginPath(); gctx.arc(p.x, p.y, halo, 0, Math.PI * 2); gctx.fill();
+
+      if (gold) {
+        const L = R * (2.4 + pulse * 0.6);
+        gctx.strokeStyle = 'rgba(255,225,160,0.55)';
+        gctx.lineWidth = 1;
+        gctx.beginPath();
+        gctx.moveTo(p.x - L, p.y); gctx.lineTo(p.x + L, p.y);
+        gctx.moveTo(p.x, p.y - L); gctx.lineTo(p.x, p.y + L);
+        gctx.stroke();
+      }
+
+      // 接近圈：从外向内收拢，收到底即判定时机
+      const ar = R * (1 + 2.4 * (1 - ratio));
+      gctx.beginPath();
+      gctx.arc(p.x, p.y, ar, 0, Math.PI * 2);
+      gctx.strokeStyle = ratio <= diff().perfect ? 'rgba(150,255,205,0.95)'
+        : ratio <= diff().great ? 'rgba(205,240,255,0.82)'
+        : 'rgba(255,205,130,0.82)';
+      gctx.lineWidth = 2;
+      gctx.stroke();
+
+      // 判定窗口标示圈
+      gctx.beginPath();
+      gctx.arc(p.x, p.y, R * 1.35, 0, Math.PI * 2);
+      gctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      gctx.lineWidth = 1;
+      gctx.stroke();
+
+      gctx.beginPath(); gctx.arc(p.x, p.y, R * 0.6, 0, Math.PI * 2);
+      gctx.fillStyle = gold ? '#fff3d0' : '#ffffff';
+      gctx.shadowColor = gold ? 'rgba(255,205,110,0.95)' : rgbaOf(gTheme.glow, 0.95);
+      gctx.shadowBlur = 22;
+      gctx.fill();
+      gctx.shadowBlur = 0;
+    } else if (s.state === 'done') {
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.003 + i * 0.7);
+      gctx.beginPath(); gctx.arc(p.x, p.y, R * (0.4 + pulse * 0.1), 0, Math.PI * 2);
+      gctx.fillStyle = s.lucky ? '#ffd479' : rgbaOf(gTheme.star, 0.92);
+      gctx.shadowColor = s.lucky ? 'rgba(255,190,80,0.9)' : rgbaOf(gTheme.glow, 0.85);
+      gctx.shadowBlur = 14;
+      gctx.fill();
+      gctx.shadowBlur = 0;
+    } else if (revealLocal > 0) {
+      // 完成后的显现：把没点亮的星也一并亮起（missed 的星更暗）
+      const dim = s.state === 'missed' ? 0.5 : 1;
+      const rr = Math.max(0.8, R * 0.46 * revealLocal);
+      const halo = gctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr * 3.8);
+      halo.addColorStop(0, 'rgba(255,255,255,' + (0.95 * revealLocal * dim).toFixed(3) + ')');
+      halo.addColorStop(0.34, rgbaOf(gTheme.glow, 0.4 * revealLocal * dim));
+      halo.addColorStop(1, rgbaOf(gTheme.glow, 0));
+      gctx.fillStyle = halo;
+      gctx.beginPath(); gctx.arc(p.x, p.y, rr * 3.8, 0, Math.PI * 2); gctx.fill();
+      gctx.beginPath(); gctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+      gctx.fillStyle = 'rgba(255,255,255,' + (0.9 * revealLocal * dim).toFixed(3) + ')';
+      gctx.fill();
+    }
+    // pending / missed：不显示
+  }
+
+  // ---------- 滑动轨道 ----------
+  // 从当前星滑到下一颗星（最后一颗滑回起点收尾），必须滑完整才得分
+  if (gRunning && gActive >= 0 && gStars[gActive] && gStars.length > 1) {
+    const nIdx = (gActive + 1) % gStars.length;
+    const pa = starPos(gStars[gActive], gActive, now);
+    const pb = starPos(gStars[nIdx], nIdx, now);
+    const prog = gSlide ? gSlide.progress : 0;
+
+    gctx.setLineDash([3, 7]);
+    gctx.beginPath(); gctx.moveTo(pa.x, pa.y); gctx.lineTo(pb.x, pb.y);
+    gctx.strokeStyle = 'rgba(200,236,255,0.34)';
+    gctx.lineWidth = 1.6;
+    gctx.stroke();
+    gctx.setLineDash([]);
+
+    if (prog > 0) {
+      gctx.beginPath(); gctx.moveTo(pa.x, pa.y);
+      gctx.lineTo(pa.x + (pb.x - pa.x) * prog, pa.y + (pb.y - pa.y) * prog);
+      gctx.strokeStyle = rgbaOf(gTheme.line, 0.95);
+      gctx.lineWidth = 2.6;
+      gctx.shadowColor = rgbaOf(gTheme.glow, 0.95);
+      gctx.shadowBlur = 16;
+      gctx.stroke();
+      gctx.shadowBlur = 0;
+    }
+
+    // 沿轨道流动的光点，提示滑动方向
+    const flow = (now * 0.00055) % 1;
+    for (let k = 0; k < 3; k++) {
+      const t = (flow + k / 3) % 1;
+      gctx.beginPath();
+      gctx.arc(pa.x + (pb.x - pa.x) * t, pa.y + (pb.y - pa.y) * t, 1.7, 0, Math.PI * 2);
+      gctx.fillStyle = 'rgba(255,255,255,' + (0.46 - k * 0.11).toFixed(2) + ')';
+      gctx.fill();
+    }
+
+    // 终点目标环
+    const ringR = R * (1.55 + 0.3 * Math.sin(now * 0.005));
+    gctx.beginPath(); gctx.arc(pb.x, pb.y, ringR, 0, Math.PI * 2);
+    gctx.strokeStyle = gSlide ? 'rgba(190,244,255,0.75)' : 'rgba(220,242,255,0.45)';
+    gctx.lineWidth = 1.4;
+    gctx.stroke();
+    gctx.beginPath(); gctx.arc(pb.x, pb.y, 2.2, 0, Math.PI * 2);
+    gctx.fillStyle = 'rgba(255,255,255,0.8)';
+    gctx.fill();
+
+    // 拖动中的手指光点
+    if (gSlide && gSlide.pointer) {
+      const fp = gSlide.pointer;
+      gctx.beginPath(); gctx.arc(fp.x, fp.y, 5, 0, Math.PI * 2);
+      gctx.fillStyle = 'rgba(180,240,255,0.28)';
+      gctx.fill();
+    }
+  }
+
+  // 完成：四维字母浮现（等星座连完再出现）
+  if (gComplete && currentType && !gOverByHp) {
+    const t = Math.max(0, Math.min(1, (now - gCompleteAt - 1500) / 800));
+    if (t > 0) {
+      gctx.globalAlpha = t;
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+      gctx.font = '300 ' + Math.round(Math.min(44, Math.max(22, gameBox() * 0.05))) + 'px -apple-system, "PingFang SC", sans-serif';
+      DIM_LETTER_INDEX.forEach((idx, k) => {
+        if (!gStars[idx]) return;
+        const p = starPos(gStars[idx], idx, now);
+        const grd = gctx.createLinearGradient(p.x - 24, p.y - 24, p.x + 24, p.y + 24);
+        grd.addColorStop(0, '#ffffff');
+        grd.addColorStop(1, '#4dc3ff');
+        gctx.fillStyle = grd;
+        gctx.shadowColor = 'rgba(77,195,255,0.8)';
+        gctx.shadowBlur = 18;
+        gctx.fillText(currentType[k] || '', p.x, p.y - R * 2);
+        gctx.shadowBlur = 0;
+      });
+      gctx.globalAlpha = 1;
+    }
+  }
+
+  // 空点涟漪
+  for (let i = gRipples.length - 1; i >= 0; i--) {
+    const r = gRipples[i];
+    const age = (now - r.at) / 520;
+    if (age >= 1) { gRipples.splice(i, 1); continue; }
+    gctx.beginPath();
+    gctx.arc(r.x, r.y, 6 + age * 26, 0, Math.PI * 2);
+    gctx.strokeStyle = 'rgba(150,210,255,' + ((1 - age) * 0.35).toFixed(3) + ')';
+    gctx.lineWidth = 1.2;
+    gctx.stroke();
+  }
+
+  // 命中爆发
+  for (let i = gBursts.length - 1; i >= 0; i--) {
+    const b = gBursts[i];
+    const age = (now - b.at) / 620;
+    if (age >= 1) { gBursts.splice(i, 1); continue; }
+    const rr = 8 + age * (b.gold ? 92 : 58);
+    gctx.beginPath();
+    gctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
+    gctx.strokeStyle = b.gold
+      ? 'rgba(255,214,130,' + ((1 - age) * 0.7).toFixed(3) + ')'
+      : 'rgba(180,235,255,' + ((1 - age) * 0.45).toFixed(3) + ')';
+    gctx.lineWidth = b.gold ? 2 : 1.3;
+    gctx.stroke();
+    if (b.gold) {
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4;
+        gctx.beginPath();
+        gctx.moveTo(b.x + Math.cos(a) * rr * 0.62, b.y + Math.sin(a) * rr * 0.62);
+        gctx.lineTo(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr);
+        gctx.strokeStyle = 'rgba(255,230,170,' + ((1 - age) * 0.55).toFixed(3) + ')';
+        gctx.stroke();
+      }
+    }
+  }
+
+  // 飘字
+  for (let i = gFloats.length - 1; i >= 0; i--) {
+    const f = gFloats[i];
+    const age = (now - f.at) / 950;
+    if (age >= 1) { gFloats.splice(i, 1); continue; }
+    gctx.globalAlpha = 1 - age;
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    gctx.fillStyle = f.color || '#ffd479';
+    gctx.font = '700 13.5px -apple-system, "PingFang SC", sans-serif';
+    gctx.fillText(f.text, f.x, f.y - 30 - age * 26);
+    if (f.sub) {
+      gctx.fillStyle = 'rgba(255,255,255,0.85)';
+      gctx.font = '600 11px -apple-system, "PingFang SC", sans-serif';
+      gctx.fillText(f.sub, f.x, f.y - 14 - age * 26);
+    }
+    gctx.globalAlpha = 1;
+  }
+}
+
+function gameLoop(now) {
+  if (!gLoopRunning) return;
+  if (gRunning && gActive >= 0 && !gComplete) {
+    const s = gStars[gActive];
+    if (now - gActivatedAt > s.life) missStar();
+  }
+  gameDraw(now);
+  gRaf = requestAnimationFrame(gameLoop);
+}
+
+function activateNext() {
+  const next = gStars.findIndex(s => s.state === 'pending');
+  if (next === -1) {
+    // 本关打完 → 切到下一关的星图；最后一关结束则收尾
+    if (gLevel < LEVELS.length - 1) {
+      const lv = gLevel + 1;
+      setupLevel(lv);
+      updateLevelHud();
+      showLevelFlash(lv);
+      const lvRunId = gRunId;
+      setTimeout(() => {
+        if (!gRunning || lvRunId !== gRunId || gComplete) return;
+        activateIndex(0);
+      }, 1600);
+      return;
+    }
+    finishGame();
+    return;
+  }
+  activateIndex(next);
+}
+
+function activateIndex(i) {
+  gStars[i].state = 'active';
+  gActive = i;
+  gSlide = null;
+  gActivatedAt = performance.now();
+  if (!gStartedAt) gStartedAt = gActivatedAt;
+  updateHud();
+}
+
+function hitStar() {
+  if (gActive < 0) return;
+  const s = gStars[gActive];
+  const gold = !!s.lucky;
+  const p = starPos(s, gActive);
+  const now = performance.now();
+  const ratio = Math.min(1, (now - gActivatedAt) / s.life);
+  // 音游式判定：越早命中倍率越高，窗口由难度决定
+  const judge = ratio <= diff().perfect ? 'PERFECT' : ratio <= diff().great ? 'GREAT' : 'GOOD';
+  const mult = judge === 'PERFECT' ? 3 : judge === 'GREAT' ? 2 : 1.2;
+  const accVal = judge === 'PERFECT' ? 1 : judge === 'GREAT' ? 0.72 : 0.4;
+  const color = judge === 'PERFECT' ? '#a8ffd8' : judge === 'GREAT' ? '#cfe9ff' : '#ffd479';
+  s.state = 'done';
+  s.judge = judge;
+  gHits++;
+  gAttempts++;
+  gAccSum += accVal;
+  if (judge === 'PERFECT') gPerfect++;
+  else if (judge === 'GREAT') gGreat++;
+  else gGood++;
+  gCombo++;
+  if (gCombo > gBestCombo) gBestCombo = gCombo;
+  // 每 5 连击 +10% 连击倍率，最多 +60%
+  const comboMult = 1 + Math.min(0.6, Math.floor(gCombo / 5) * 0.1);
+  const gain = Math.round((gold ? 180 : 100) * mult * comboMult * diff().score) + (gCombo - 1) * 10;
+  gScore += gain;
+  gBursts.push({ x: p.x, y: p.y, at: now, gold: gold });
+  gFloats.push({ x: p.x, y: p.y, at: now, text: judge, sub: '+' + gain + (comboMult > 1 ? ' ×' + comboMult.toFixed(1) : ''), color: color });
+  if (judge === 'PERFECT') playTone(1040, 1560, 0.15, 0.034);
+  else if (gold) playTone(900, 1400, 0.16, 0.036);
+  else playTone(660 + gCombo * 35, 990 + gCombo * 35, 0.13, 0.03);
+  if (navigator.vibrate) { try { navigator.vibrate(judge === 'PERFECT' ? 16 : gold ? 14 : 6); } catch (e) {} }
+  gActive = -1;
+  gSlide = null;
+  updateHud();
+  const runId = gRunId;
+  setTimeout(() => { if (gRunning && runId === gRunId && !gComplete) activateNext(); }, 150);
+}
+
+function missStar() {
+  const s = gStars[gActive];
+  if (!s) return;
+  s.state = 'missed';
+  gCombo = 0;
+  gSlide = null;
+  gMiss++;
+  gAttempts++;
+  gHp = Math.max(0, gHp - 1);
+  updateHp();
+  playTone(320, 190, 0.18, 0.028);
+  if (navigator.vibrate) { try { navigator.vibrate(24); } catch (e) {} }
+  gActive = -1;
+  updateHud();
+  // 生命耗尽：星图熄灭，直接结算
+  if (gHp <= 0) { finishGame(true); return; }
+  const runId = gRunId;
+  setTimeout(() => { if (gRunning && runId === gRunId && !gComplete) activateNext(); }, 130);
+}
+
+function finishGame(overByHp) {
+  gComplete = true;
+  gRunning = false;
+  gActive = -1;
+  gSlide = null;
+  gOverByHp = !!overByHp;
+  gEndedAt = performance.now();
+  gCompleteAt = performance.now();
+  gStars.forEach(s => { if (s.state === 'pending' || s.state === 'active') s.state = 'missed'; });
+  updateHud();
+  if (gOverByHp) {
+    playTone(300, 180, 0.5, 0.035);
+    setTimeout(showGameResult, 900);
+    return;
+  }
+  // 全部点亮：星座逐段浮现，配合上行音阶
+  playTone(520, 780, 0.6, 0.032);
+  const seq = [659, 784, 880, 1046, 1318];
+  const runId = gRunId;
+  for (let i = 0; i < seq.length; i++) {
+    setTimeout(() => {
+      if (runId !== gRunId) return;
+      playTone(seq[i], seq[i] * 1.02, 0.3, 0.024);
+    }, 260 + i * 280);
+  }
+  setTimeout(showGameResult, 1960);
+}
+
+function fitConstellation() {
+  const stageH = gH || 1;
+  const panelH = gameResultEl.offsetHeight || 150;
+  const topPad = 50;     // 留给顶部字母的空隙
+  const bottomGap = 34;  // 面板上方的空隙
+  const freeH = Math.max(120, stageH - panelH - bottomGap - topPad);
+  const freeCenter = topPad + freeH / 2;
+  const span = gameBox() * 0.82;
+  gTargetScale = Math.min(1, (freeH * 0.92) / Math.max(1, span));
+  gTargetShift = freeCenter - stageH / 2;
+}
+
+function renderConstellationPanel() {
+  if (!currentGame) return;
+  constPanel.classList.add('show');
+  requestAnimationFrame(() => {
+    const w = constCanvas.clientWidth || 560;
+    const h = constCanvas.clientHeight || 250;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    constCanvas.width = Math.round(w * dpr);
+    constCanvas.height = Math.round(h * dpr);
+    const c = constCanvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+
+    const stars = currentGame.stars;
+    const box = Math.min(w, h) * 0.9;
+    const cx = w / 2, cy = h / 2;
+    const pos = p => ({ x: cx + (p.x - 0.5) * box, y: cy + (p.y - 0.5) * box });
+
+    for (let i = 0; i < stars.length - 1; i++) {
+      const a = stars[i], b = stars[i + 1];
+      if (a.state === 'pending' || b.state === 'pending') continue;
+      const pa = pos(a), pb = pos(b);
+      const both = a.state === 'done' && b.state === 'done';
+      c.beginPath();
+      c.moveTo(pa.x, pa.y);
+      c.lineTo(pb.x, pb.y);
+      c.strokeStyle = both ? 'rgba(120,205,255,0.55)' : 'rgba(255,255,255,0.09)';
+      c.lineWidth = 1.2;
+      c.stroke();
+    }
+
+    stars.forEach(s => {
+      const p = pos(s);
+      c.beginPath();
+      c.arc(p.x, p.y, s.state === 'done' ? 2.8 : 1.8, 0, Math.PI * 2);
+      c.fillStyle = s.state === 'done'
+        ? (s.lucky ? '#ffd479' : 'rgba(225,245,255,0.95)')
+        : 'rgba(255,255,255,0.15)';
+      c.fill();
+    });
+
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '300 14px -apple-system, "PingFang SC", sans-serif';
+    c.fillStyle = 'rgba(180,230,255,0.9)';
+    DIM_LETTER_INDEX.forEach((idx, k) => {
+      const s = stars[idx];
+      if (!s) return;
+      const p = pos(s);
+      c.fillText(currentGame.type[k] || '', p.x, p.y - 14);
+    });
+
+    constCaption.innerHTML = `<b>${currentGame.badge}</b> · ACC ${currentGame.acc}% · 命中 ${currentGame.hits}/${TOTAL_STARS} · 完美 ${currentGame.perfect} · ${currentGame.score} 分`;
+  });
+}
+
+function showGameResult() {
+  const hits = gHits;
+  const badge = gOverByHp ? '星陨旅人'
+    : hits === TOTAL_STARS ? '星河织梦人'
+    : hits >= Math.ceil(TOTAL_STARS * 0.88) ? '星辰猎手'
+    : hits >= Math.ceil(TOTAL_STARS * 0.72) ? '追光旅人'
+    : hits >= Math.ceil(TOTAL_STARS * 0.5) ? '拾光者'
+    : '仰望者';
+  const secs = gStartedAt ? ((gEndedAt - gStartedAt) / 1000).toFixed(1) : '0.0';
+  const accPct = (accuracy() * 100).toFixed(1);
+  gameBadgeEl.textContent = (gOverByHp ? '生命耗尽 · ' : '成就解锁 · ') + diff().label + '难度';
+  gameGrade.textContent = badge;
+  gameStats.innerHTML = `ACC ${accPct}% · 完美 ${gPerfect} / GREAT ${gGreat} / GOOD ${gGood} · 失误 ${gMiss}<br>命中 ${hits} / ${TOTAL_STARS} · 最高连击 ${gBestCombo} · ${secs}s · ${gScore} 分`;
+
+  // 最高分（按难度分别记录）
+  const prevBest = readBest();
+  const isRecord = gScore > prevBest;
+  if (isRecord) localStorage.setItem(bestKey(), String(gScore));
+  renderBest();
+  gameRecord.textContent = isRecord ? '★ ' + diff().label + '难度新纪录！' : (prevBest ? diff().label + '难度历史最佳 ' + prevBest + ' 分' : '');
+  gameRecord.classList.toggle('is-record', isRecord);
+
+  // 星座入画
+  currentGame = {
+    type: currentType,
+    stars: gStars.map(s => ({ x: s.x, y: s.y, state: s.state, lucky: !!s.lucky })),
+    hits: hits, score: gScore, best: gBestCombo, perfect: gPerfect, badge: badge, level: gLevel,
+    acc: accPct, diffLabel: diff().label
+  };
+  renderConstellationPanel();
+
+  gameResultEl.classList.add('show');
+  fitConstellation();
+  unlockBadge(badge);
+}
+
+function startGame() {
+  const runId = ++gRunId;
+  gameResize();
+  gameStart.classList.add('hide');
+  gameResultEl.classList.remove('show');
+  gScore = 0; gCombo = 0; gBestCombo = 0; gHits = 0; gPerfect = 0;
+  gGreat = 0; gGood = 0; gMiss = 0; gAccSum = 0; gAttempts = 0; gOverByHp = false;
+  gHpMax = diff().hp; gHp = gHpMax;
+  gSlide = null;
+  updateHp();
+  gComplete = false; gRunning = true; gActive = -1;
+  gStartedAt = 0; gEndedAt = 0; gCompleteAt = 0;
+  gRipples = []; gBursts = []; gFloats = [];
+  setupLevel(0);
+  updateLevelHud();
+  showLevelFlash(0);
+  setTimeout(() => { if (gRunning && runId === gRunId) activateNext(); }, 1500);
+}
+
+function openGame() {
+  if (!currentType) return;
+  gameLayer.classList.add('show');
+  bgm.volume = 0.24;
+  gameResize();
+  gameStart.classList.remove('hide');
+  gameResultEl.classList.remove('show');
+  gStars = [];
+  gRunning = false;
+  gComplete = false;
+  gLevel = 0;
+  gTheme = LEVELS[0];
+  gBgGrad = null;
+  updateLevelHud();
+  gameLevelFlash.classList.remove('show');
+  gRipples = [];
+  gBursts = []; gFloats = [];
+  gShift = 0; gScale = 1; gTargetScale = 1; gTargetShift = 0;
+  gScore = 0; gCombo = 0; gBestCombo = 0; gHits = 0; gPerfect = 0;
+  gGreat = 0; gGood = 0; gMiss = 0; gAccSum = 0; gAttempts = 0; gOverByHp = false;
+  gHpMax = diff().hp; gHp = gHpMax;
+  gSlide = null;
+  updateHp();
+  gLevelBase = 0;
+  gBgStars = makeBgStars();
+  updateHud();
+  renderBest();
+  syncDiffUI();
+  if (!gLoopRunning) {
+    gLoopRunning = true;
+    gRaf = requestAnimationFrame(gameLoop);
+  }
+}
+
+function closeGame() {
+  gameLayer.classList.remove('show');
+  bgm.volume = 0.6;
+  gLoopRunning = false;
+  gRunning = false;
+  gRunId++;
+  clearTimeout(gFlashTimer);
+  gameLevelFlash.classList.remove('show');
+  cancelAnimationFrame(gRaf);
+}
+
+gameBtn.addEventListener('click', openGame);
+gameStartBtn.addEventListener('click', startGame);
+gameAgainBtn.addEventListener('click', startGame);
+gameKeepBtn.addEventListener('click', closeGame);
+gameCloseBtn.addEventListener('click', closeGame);
+
+/* 难度选择：判定窗口、星速、失误次数、分数系数一起变 */
+function syncDiffUI() {
+  if (!diffRow) return;
+  const btns = diffRow.querySelectorAll('.diff-btn');
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('on', btns[i].getAttribute('data-diff') === gDiff);
+  }
+  if (diffDesc) diffDesc.textContent = diff().desc;
+}
+diffRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.diff-btn');
+  if (!btn) return;
+  const key = btn.getAttribute('data-diff');
+  if (!DIFFS[key] || key === gDiff) return;
+  gDiff = key;
+  try { localStorage.setItem(DIFF_KEY, key); } catch (err) {}
+  syncDiffUI();
+  renderBest();
+  gHpMax = diff().hp; gHp = gHpMax;
+  updateHp();
+  playTone(660, 990, 0.09, 0.022);
+});
+syncDiffUI();
+
+/* 滑动玩法：从当前星按住，沿轨道滑到下一颗星，滑满才得分 */
+function slidePoint(e) {
+  const rect = gameCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function slideProgressAt(x, y) {
+  const nIdx = (gActive + 1) % gStars.length;
+  const a = gStars[gActive], b = gStars[nIdx];
+  if (!a || !b || nIdx === gActive) return 0;
+  const pa = starPos(a, gActive), pb = starPos(b, nIdx);
+  const ax = pb.x - pa.x, ay = pb.y - pa.y;
+  const len2 = ax * ax + ay * ay || 1;
+  return Math.max(0, Math.min(1, ((x - pa.x) * ax + (y - pa.y) * ay) / len2));
+}
+
+function updateSlide(x, y) {
+  if (!gSlide) return;
+  gSlide.pointer = { x: x, y: y };
+  const t = slideProgressAt(x, y);
+  if (t > gSlide.progress) gSlide.progress = t;
+  if (gSlide.progress >= 0.96) {
+    gSlide.progress = 1;
+    hitStar();
+  }
+}
+
+gameCanvas.addEventListener('pointerdown', (e) => {
+  if (!gRunning || gComplete || gActive < 0) return;
+  const p = slidePoint(e);
+  const cur = starPos(gStars[gActive], gActive);
+  const hitR = Math.max(42, starRadius() * 2.9);
+  if (Math.hypot(p.x - cur.x, p.y - cur.y) <= hitR) {
+    gSlide = { progress: 0, pointer: p };
+    if (gameCanvas.setPointerCapture) {
+      try { gameCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    playTone(520, 620, 0.06, 0.014);
+  } else {
+    gRipples.push({ x: p.x, y: p.y, at: performance.now() });
+  }
+});
+
+gameCanvas.addEventListener('pointermove', (e) => {
+  if (!gSlide) return;
+  const p = slidePoint(e);
+  updateSlide(p.x, p.y);
+});
+
+function endSlide(e) {
+  if (!gSlide) return;
+  const p = slidePoint(e);
+  updateSlide(p.x, p.y);
+  if (!gSlide) return;
+  if (gSlide.progress >= 0.86) {
+    gSlide.progress = 1;
+    hitStar();
+  } else {
+    gSlide = null;
+    missStar();
+  }
+}
+gameCanvas.addEventListener('pointerup', endSlide);
+window.addEventListener('pointerup', endSlide);
+gameCanvas.addEventListener('pointercancel', () => { gSlide = null; });
+
+window.addEventListener('resize', () => {
+  if (gameLayer.classList.contains('show')) gameResize();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && gameLayer.classList.contains('show')) closeGame();
+});
+
+/* ---------------------------------------------------------------
+   十、键盘操作
+   --------------------------------------------------------------- */
+const KEY_MAP = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E', a: 'A', b: 'B', c: 'C', d: 'D', e: 'E' };
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (!quizLayer.classList.contains('active')) {
+    if (startLayer.classList.contains('hide')) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startBtn.click(); }
+    return;
+  }
+  if (resultLayer.classList.contains('show')) return;
+
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (KEY_MAP[key]) { e.preventDefault(); handleChoice(KEY_MAP[key]); }
+  else if (key === 'ArrowLeft') { e.preventDefault(); if (!prevBtn.disabled) prevBtn.click(); }
+});
+
+restartBtn.addEventListener('click', () => { window.location.reload(); });
+</script>
+</body>
+</html>
