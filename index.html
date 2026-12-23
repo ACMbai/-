@@ -40,7 +40,9 @@
   #music-toggle svg { width: 18px; height: 18px; fill: currentColor; }
   #music-toggle.muted::after { content: ''; position: absolute; width: 20px; height: 2px; background: #f87171; transform: rotate(45deg); }
 
-  #start-layer { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); transition: opacity 1s ease; padding: 24px; text-align: center; backdrop-filter: blur(5px); }
+  #start-layer { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.32); transition: opacity 1s ease; padding: 24px; text-align: center; }
+  /* 开始页背景：16 人格分区星图 */
+  #start-wall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
   #start-layer.hide { opacity: 0; pointer-events: none; }
   /* 开始页浮雕星装饰 */
   .start-emboss { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -166,7 +168,7 @@
   #intro-video.show { opacity: 1; pointer-events: auto; }
 
   /* 开始页氛围影片 + 结果页环境循环 */
-  #hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0.5; filter: saturate(1.1) brightness(0.82); pointer-events: none; transition: opacity 1.6s ease; }
+  #hero-video { display: none; }
   #hero-video.hide { opacity: 0; }
   #result-ambient { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0; pointer-events: none; filter: saturate(1.28) contrast(1.04) brightness(0.96); transition: opacity 1.8s ease; animation: ambientDrift 52s ease-in-out infinite alternate; -webkit-mask-image: linear-gradient(to bottom, #000 26%, rgba(0,0,0,0.34) 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 26%, rgba(0,0,0,0.34) 70%, transparent 100%); }
   @keyframes ambientDrift { from { transform: scale(1.02); } to { transform: scale(1.11) translate3d(-1.4%, -0.9%, 0); } }
@@ -394,7 +396,8 @@
     <button id="skip-orientation-btn" type="button">跳过提示，直接开始</button>
   </div>
 
-  <section id="start-layer">
+  <canvas id="start-wall" aria-hidden="true"></canvas>
+<section id="start-layer">
     <video id="hero-video" muted loop playsinline autoplay preload="auto"></video>
     <div class="start-emboss" aria-hidden="true">
       <i class="emb emb-a"></i><i class="emb emb-b"></i><i class="emb emb-c"></i>
@@ -1696,12 +1699,119 @@ function endVideo() {
 video.addEventListener('ended', endVideo);
 
 /* 开始页氛围影片（INFP 专属，12 秒无缝呼吸循环）+ 结果页环境循环 */
-function initHeroVideo() {
-  heroVideo.src = 'videos/hero-inpf.mp4';
-  const p = heroVideo.play();
-  if (p && typeof p.catch === 'function') p.catch(() => {});
-}
+/* 开始页背景已改为 16 人格分区星图，专属影片不再加载 */
+function initHeroVideo() {}
 initHeroVideo();
+
+/* 开始页背景：十六人格分区星图（4×4，等比铺满窗口） */
+(function startWall() {
+  const cv = document.getElementById('start-wall');
+  if (!cv) return;
+  const c = cv.getContext('2d');
+  const TYPES16 = ['INFP', 'INFJ', 'ENFP', 'ENFJ', 'INTP', 'INTJ', 'ENTP', 'ENTJ', 'ISFP', 'ISFJ', 'ESFP', 'ESFJ', 'ISTP', 'ISTJ', 'ESTP', 'ESTJ'];
+  function nameOf(t) {
+    const info = MBTI_TYPES[t];
+    return info ? String(info.title).split('·')[0].trim() : t;
+  }
+  function drawCell(x, y, cw, ch, type, accent, scale) {
+    const rnd = mulberry32(hashSeed(type + '#startwall'));
+    c.save();
+    c.beginPath(); c.rect(x, y, cw, ch); c.clip();
+    c.fillStyle = '#04070f';
+    c.fillRect(x, y, cw, ch);
+    const g = c.createRadialGradient(x + cw / 2, y + ch * 0.4, 0, x + cw / 2, y + ch * 0.4, cw * 0.62);
+    g.addColorStop(0, 'rgba(' + accent + ',0.22)');
+    g.addColorStop(0.5, 'rgba(' + accent + ',0.07)');
+    g.addColorStop(1, 'rgba(' + accent + ',0)');
+    c.fillStyle = g;
+    c.fillRect(x, y, cw, ch);
+    for (let i = 0; i < 70; i++) {
+      c.globalAlpha = 0.1 + rnd() * 0.45;
+      c.fillStyle = rnd() < 0.25 ? 'rgba(' + accent + ',0.9)' : '#dcefff';
+      c.beginPath();
+      c.arc(x + rnd() * cw, y + rnd() * ch, (0.4 + rnd() * 1.1) * Math.max(1, scale), 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    const pts = [];
+    for (let i = 0; i < 9; i++) pts.push({ x: x + cw * (0.14 + rnd() * 0.72), y: y + ch * (0.16 + rnd() * 0.56) });
+    c.strokeStyle = 'rgba(' + accent + ',0.45)';
+    c.lineWidth = Math.max(0.8, scale);
+    c.beginPath();
+    for (let i = 1; i < pts.length; i++) { c.moveTo(pts[i - 1].x, pts[i - 1].y); c.lineTo(pts[i].x, pts[i].y); }
+    c.stroke();
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], r = (4 + rnd() * 3) * Math.max(0.8, scale);
+      const hg = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.4);
+      hg.addColorStop(0, 'rgba(255,255,255,0.9)');
+      hg.addColorStop(0.3, 'rgba(' + accent + ',0.35)');
+      hg.addColorStop(1, 'rgba(' + accent + ',0)');
+      c.fillStyle = hg;
+      c.beginPath(); c.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      sparklePath(c, p.x, p.y, r, r * 0.18);
+      c.fill();
+    }
+    const fs = Math.max(11, Math.min(30, cw * 0.085));
+    c.font = '300 ' + fs.toFixed(0) + 'px "Microsoft YaHei", "PingFang SC", sans-serif';
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    c.shadowColor = 'rgba(' + accent + ',0.9)';
+    c.shadowBlur = 16 * scale;
+    c.fillText(type, x + cw * 0.05, y + ch - fs * 1.15);
+    c.shadowBlur = 0;
+    c.font = '400 ' + Math.max(8, fs * 0.42).toFixed(0) + 'px "Microsoft YaHei", sans-serif';
+    c.fillStyle = 'rgba(255,255,255,0.42)';
+    c.fillText(nameOf(type), x + cw * 0.05, y + ch - fs * 0.4);
+    c.strokeStyle = 'rgba(255,255,255,0.07)';
+    c.lineWidth = 1;
+    c.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
+    c.restore();
+  }
+  function draw() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    /* 竖屏用 2×8，横屏用 4×4，保证 16 个分区全部在窗口内 */
+    const portrait = w / h < 0.95;
+    const cols = portrait ? 2 : 4, rows = portrait ? 8 : 4;
+    const base = Math.min(w, h);
+    const pad = Math.max(6, base * 0.014), gap = Math.max(5, base * 0.010);
+    const cw = (w - pad * 2 - gap * (cols - 1)) / cols;
+    const ch = (h - pad * 2 - gap * (rows - 1)) / rows;
+    const scale = Math.max(0.62, Math.min(cw / 480, ch / 270));
+    for (let i = 0; i < 16; i++) {
+      const t = TYPES16[i];
+      const col = i % cols, row = (i / cols) | 0;
+      drawCell(pad + col * (cw + gap), pad + row * (ch + gap), cw, ch, t, TYPE_ACCENT[t] || '150,200,255', scale);
+    }
+    /* 四角压暗 */
+    const vg = c.createRadialGradient(w / 2, h * 0.44, base * 0.14, w / 2, h * 0.44, Math.max(w, h) * 0.74);
+    vg.addColorStop(0, 'rgba(2,5,12,0)');
+    vg.addColorStop(1, 'rgba(2,5,12,0.8)');
+    c.fillStyle = vg;
+    c.fillRect(0, 0, w, h);
+    /* 中央文字区再压一层，保证标题/描述/按钮清晰 */
+    c.save();
+    c.translate(w / 2, h * 0.45);
+    c.scale(1, portrait ? 0.3 : 0.42);
+    const cg = c.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) * (portrait ? 0.46 : 0.4));
+    cg.addColorStop(0, 'rgba(2,5,12,0.72)');
+    cg.addColorStop(0.62, 'rgba(2,5,12,0.5)');
+    cg.addColorStop(1, 'rgba(2,5,12,0)');
+    c.fillStyle = cg;
+    c.beginPath(); c.arc(0, 0, Math.max(w, h) * (portrait ? 0.46 : 0.4), 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  let resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(draw, 160);
+  });
+  draw();
+})();
 
 /* 结果页环境层：类型专属星空海报 + 缓慢推近，比循环视频更轻 */
 function startResultAmbient(src) {
