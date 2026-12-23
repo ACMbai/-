@@ -92,7 +92,7 @@
   
   .options-wrap { display: flex; flex-direction: column; gap: 8px; }
   .option { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.3s ease; outline: none; }
-  .option:hover { background: rgba(77, 195, 255, 0.1); border-color: rgba(77, 195, 255, 0.5); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0, 150, 255, 0.2); }
+  @media (hover: hover) and (pointer: fine) { .option:hover { background: rgba(77, 195, 255, 0.1); border-color: rgba(77, 195, 255, 0.5); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0, 150, 255, 0.2); } }
   .option:active { transform: translateY(0) scale(0.99); }
   .option:focus { outline: none; }
   /* 选中瞬间的高亮反馈 */
@@ -304,7 +304,7 @@
   .lv-num { font-size: 11.5px; letter-spacing: 0.44em; color: rgba(120,205,255,0.85); padding-left: 0.44em; }
   .lv-name { margin-top: 12px; font-size: 30px; letter-spacing: 0.2em; color: #fff; text-shadow: 0 0 34px rgba(77,195,255,0.65); padding-left: 0.2em; }
   .game-stage { position: relative; flex: 1; min-height: 0; margin-top: 4px; }
-  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   .game-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; text-align: center; transition: opacity 0.4s ease; }
   .game-start.hide { opacity: 0; pointer-events: none; }
   .game-start p { font-size: 13.5px; letter-spacing: 0.1em; color: rgba(255,255,255,0.45); margin-bottom: 22px; }
@@ -595,6 +595,7 @@ skipOrientationBtn.addEventListener('click', () => {
   const soft = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let W = 0, H = 0;
   let dust = [], flies = [], meteors = [], sprites = null;
+  let brightStars = [], brightTarget = 10, baseMeteorRate = 0.45;
   let lastTime = performance.now();
   let nextMeteor = 1600;
   let speed = 0.6, flyAlpha = 0.5, meteorRate = 0.45;
@@ -647,7 +648,32 @@ skipOrientationBtn.addEventListener('click', () => {
         violet: Math.random() < 0.34
       });
     }
+    // 答题累积的亮星：位置在重建时重排，数量由 brightTarget 决定
+    brightStars = [];
+    syncBright();
   }
+
+  // 亮星随答题数增长：10 颗起步，每答一题 +2 颗
+  function syncBright() {
+    while (brightStars.length < brightTarget) {
+      brightStars.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: 1.0 + Math.random() * 1.2,
+        ph: Math.random() * Math.PI * 2,
+        tw: 0.5 + Math.random() * 1.3,
+        born: performance.now(),
+        warm: Math.random() < 0.28
+      });
+    }
+    if (brightStars.length > brightTarget) brightStars.length = brightTarget;
+  }
+
+  window.setAnswerStars = function (answered) {
+    const n = Math.max(0, answered || 0);
+    brightTarget = 10 + n * 2;
+    syncBright();
+    meteorRate = baseMeteorRate * (1 + n * 0.04);
+  };
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
@@ -693,6 +719,22 @@ skipOrientationBtn.addEventListener('click', () => {
         ctx.fillStyle = '#d5ecff';
         ctx.fillRect(d.x, d.y, d.r, d.r);
       }
+    }
+
+    // 答题累积的亮星
+    for (let i = 0; i < brightStars.length; i++) {
+      const s = brightStars[i];
+      s.ph += s.tw * dt * 0.0013;
+      const tw = 0.55 + 0.45 * Math.sin(s.ph);
+      const age = Math.min(1, (now - s.born) / 900);
+      const halo = (16 + s.r * 8) * (0.85 + tw * 0.15);
+      ctx.globalAlpha = Math.min(1, 0.82 * tw * age);
+      ctx.drawImage(sprites.dust, s.x - halo / 2, s.y - halo / 2, halo, halo);
+      ctx.globalAlpha = Math.min(1, 0.95 * age);
+      ctx.fillStyle = s.warm ? '#fff2d2' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, Math.max(0.7, s.r * 0.8), 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 流萤
@@ -754,9 +796,10 @@ skipOrientationBtn.addEventListener('click', () => {
     b.classList.add('scene-' + name);
     if (accent) b.style.setProperty('--accent-rgb', accent);
     else b.style.removeProperty('--accent-rgb');
-    if (name === 'result') { speed = 1.5; flyAlpha = 1; meteorRate = 1.8; }
-    else if (name === 'quiz') { speed = 1; flyAlpha = 0.9; meteorRate = 1; }
-    else { speed = 0.6; flyAlpha = 0.5; meteorRate = 0.45; }
+    if (name === 'result') { speed = 1.5; flyAlpha = 1; baseMeteorRate = 1.8; }
+    else if (name === 'quiz') { speed = 1; flyAlpha = 0.9; baseMeteorRate = 1; }
+    else { speed = 0.6; flyAlpha = 0.5; baseMeteorRate = 0.45; }
+    meteorRate = baseMeteorRate;
   }
   window.setBackdropScene = setScene;
 
@@ -1239,6 +1282,7 @@ function renderQuestion() {
 
   const keys = ['a', 'b', 'c', 'd', 'e'];
   optionBtns.forEach((btn, i) => {
+    btn.classList.remove('picked');
     const opt = q[keys[i]];
     if (opt) { btn.style.display = 'flex'; btn.querySelector('.option-text').textContent = opt.text; }
     else { btn.style.display = 'none'; }
@@ -1249,6 +1293,7 @@ function renderQuestion() {
   // 预加载下一题的配图，切换更顺滑
   const nextQ = QUESTIONS[currentIndex + 1];
   if (nextQ) preloadScene(nextQ.scene);
+  if (window.setAnswerStars) window.setAnswerStars(currentIndex);
   inputLocked = false;
 
   if (document.activeElement) document.activeElement.blur();
@@ -1257,7 +1302,6 @@ function renderQuestion() {
 prevBtn.addEventListener('click', () => {
   if (inputLocked) return;
   if (currentIndex > 0) {
-    playTone(520, 340, 0.12, 0.032);
     answerHistory.pop(); currentIndex--; saveProgress();
     card.style.transition = 'none'; card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; void card.offsetWidth;
     card.style.transition = ''; card.style.opacity = '1'; card.style.transform = 'scale(1)';
@@ -1283,13 +1327,12 @@ function handleChoice(choiceKey) {
   if (document.activeElement) document.activeElement.blur();
 
   inputLocked = true;
-  // 选中高亮 + 确认音，先给反馈再切题
+  // 选中高亮，先给反馈再切题（不播放合成音，避免盖住背景音乐）
   const chosen = optionBtns.filter(b => b.dataset.choice === choiceKey)[0];
   if (chosen) {
     chosen.classList.add('picked');
     setTimeout(() => chosen.classList.remove('picked'), 340);
   }
-  playTone(660, 980, 0.14, 0.038);
   if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
 
   answerHistory.push({ dim: selected.dim, score: selected.score });
@@ -1512,6 +1555,7 @@ function showResult() {
   resultLayer.scrollTop = 0;
   resultLayer.classList.add('show');
   setupResultReveal();
+  if (window.setAnswerStars) window.setAnswerStars(QUESTIONS.length);
   saveHistory(fullType);
   setTimeout(() => { animateSins(); renderRadar(currentSins); launchConfetti(); }, 420);
 }
@@ -2106,7 +2150,7 @@ const diffRow = document.getElementById('diff-row');
 const diffDesc = document.getElementById('diff-desc');
 const gameBadgeEl = document.querySelector('#game-result .game-badge');
 
-let gStars = [], gBgStars = [], gRipples = [];
+let gStars = [], gBgStars = [], gBrightStars = [], gRipples = [];
 let gBursts = [], gFloats = [], currentGame = null;
 let gW = 0, gH = 0, gActive = -1, gScore = 0, gCombo = 0, gBestCombo = 0, gHits = 0, gPerfect = 0;
 let gGreat = 0, gGood = 0, gMiss = 0, gHp = 0, gHpMax = 0, gAccSum = 0, gAttempts = 0, gOverByHp = false;
@@ -2187,6 +2231,20 @@ function makeBgStars() {
     });
   }
   return arr;
+}
+
+/* 小游戏背景亮星：10 颗起步，每命中一颗 +2 颗 */
+function syncGameBright() {
+  const target = 10 + gHits * 2;
+  while (gBrightStars.length < target) {
+    gBrightStars.push({
+      x: Math.random(), y: Math.random(),
+      r: 0.6 + Math.random() * 1.4,
+      ph: Math.random() * Math.PI * 2,
+      warm: Math.random() < 0.3
+    });
+  }
+  if (gBrightStars.length > target) gBrightStars.length = target;
 }
 
 function gameResize() {
@@ -2284,6 +2342,26 @@ function gameDraw(now) {
     gctx.fillStyle = b.c;
     gctx.beginPath();
     gctx.arc(b.x * gW, b.y * gH, b.r, 0, Math.PI * 2);
+    gctx.fill();
+  }
+  // 随命中累积的亮星：10 颗起步，每命中一颗 +2 颗
+  for (let i = 0; i < gBrightStars.length; i++) {
+    const b = gBrightStars[i];
+    const tw = 0.55 + 0.45 * Math.sin(now * 0.0014 + b.ph);
+    const halo = 14 + b.r * 7;
+    gctx.globalAlpha = 0.55 + tw * 0.4;
+    const grd = gctx.createRadialGradient(b.x * gW, b.y * gH, 0, b.x * gW, b.y * gH, halo / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grd.addColorStop(0.3, b.warm ? 'rgba(255,226,168,0.35)' : 'rgba(150,215,255,0.3)');
+    grd.addColorStop(1, 'rgba(120,180,255,0)');
+    gctx.fillStyle = grd;
+    gctx.beginPath();
+    gctx.arc(b.x * gW, b.y * gH, halo / 2, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.globalAlpha = 0.9;
+    gctx.fillStyle = '#ffffff';
+    gctx.beginPath();
+    gctx.arc(b.x * gW, b.y * gH, Math.max(0.6, b.r * 0.6), 0, Math.PI * 2);
     gctx.fill();
   }
   gctx.globalAlpha = 1;
@@ -2588,6 +2666,7 @@ function hitStar() {
   s.state = 'done';
   s.judge = judge;
   gHits++;
+  syncGameBright();
   gAttempts++;
   gAccSum += accVal;
   if (judge === 'PERFECT') gPerfect++;
@@ -2773,6 +2852,8 @@ function startGame() {
   gGreat = 0; gGood = 0; gMiss = 0; gAccSum = 0; gAttempts = 0; gOverByHp = false;
   gHpMax = diff().hp; gHp = gHpMax;
   gSlide = null;
+  gBrightStars = [];
+  syncGameBright();
   updateHp();
   gComplete = false; gRunning = true; gActive = -1;
   gStartedAt = 0; gEndedAt = 0; gCompleteAt = 0;
@@ -2808,6 +2889,8 @@ function openGame() {
   updateHp();
   gLevelBase = 0;
   gBgStars = makeBgStars();
+  gBrightStars = [];
+  syncGameBright();
   updateHud();
   renderBest();
   syncDiffUI();
@@ -2887,9 +2970,10 @@ function updateSlide(x, y) {
 
 gameCanvas.addEventListener('pointerdown', (e) => {
   if (!gRunning || gComplete || gActive < 0) return;
+  if (e.cancelable) e.preventDefault();
   const p = slidePoint(e);
   const cur = starPos(gStars[gActive], gActive);
-  const hitR = Math.max(42, starRadius() * 2.9);
+  const hitR = Math.max(52, starRadius() * 3.2);
   if (Math.hypot(p.x - cur.x, p.y - cur.y) <= hitR) {
     gSlide = { progress: 0, pointer: p };
     if (gameCanvas.setPointerCapture) {
@@ -2899,13 +2983,24 @@ gameCanvas.addEventListener('pointerdown', (e) => {
   } else {
     gRipples.push({ x: p.x, y: p.y, at: performance.now() });
   }
-});
+}, { passive: false });
 
-gameCanvas.addEventListener('pointermove', (e) => {
+function onPointerMove(e) {
   if (!gSlide) return;
+  if (e.cancelable) e.preventDefault();
   const p = slidePoint(e);
   updateSlide(p.x, p.y);
-});
+}
+gameCanvas.addEventListener('pointermove', onPointerMove, { passive: false });
+window.addEventListener('pointermove', onPointerMove, { passive: false });
+
+// 部分移动端浏览器 pointermove 不稳定，用 touchmove 兜底推进滑动进度
+gameCanvas.addEventListener('touchmove', (e) => {
+  if (!gSlide || !e.touches[0]) return;
+  if (e.cancelable) e.preventDefault();
+  const p = slidePoint(e.touches[0]);
+  updateSlide(p.x, p.y);
+}, { passive: false });
 
 function endSlide(e) {
   if (!gSlide) return;
