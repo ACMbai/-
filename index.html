@@ -42,6 +42,17 @@
 
   #start-layer { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); transition: opacity 1s ease; padding: 24px; text-align: center; backdrop-filter: blur(5px); }
   #start-layer.hide { opacity: 0; pointer-events: none; }
+  /* 开始页浮雕星装饰 */
+  .start-emboss { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .start-emboss .emb { position: absolute; display: block; background: linear-gradient(150deg, rgba(255,255,255,0.72) 0%, rgba(186,226,255,0.28) 38%, rgba(90,150,220,0.06) 62%, rgba(0,0,0,0.2) 100%); clip-path: polygon(50% 0%, 61.5% 38.5%, 100% 50%, 61.5% 61.5%, 50% 100%, 38.5% 61.5%, 0% 50%, 38.5% 38.5%); filter: drop-shadow(0 3px 3px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(110,190,255,0.22)); opacity: 0.5; animation: embFloat 11s ease-in-out infinite; }
+  .emb-a { width: 92px; height: 92px; left: 9%; top: 16%; }
+  .emb-b { width: 52px; height: 52px; left: 17%; bottom: 18%; animation-delay: -3s; opacity: 0.38; }
+  .emb-c { width: 128px; height: 128px; right: 8%; top: 12%; animation-delay: -5s; opacity: 0.42; }
+  .emb-d { width: 64px; height: 64px; right: 15%; bottom: 15%; animation-delay: -7s; opacity: 0.34; }
+  .emb-e { width: 36px; height: 36px; left: 32%; top: 9%; animation-delay: -2s; opacity: 0.55; }
+  .emb-f { width: 44px; height: 44px; right: 30%; bottom: 10%; animation-delay: -9s; opacity: 0.45; }
+  @keyframes embFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(4deg); } }
+  @media (max-width: 720px) { .emb-a, .emb-c { width: 64px; height: 64px; } .emb-b, .emb-d { width: 40px; height: 40px; } }
   .start-title { font-size: clamp(32px, 6vw, 56px); font-weight: 200; letter-spacing: 0.2em; margin-bottom: 20px; padding-left: 0.2em; background: linear-gradient(120deg, #fff, #4dc3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .start-desc { font-size: 14.5px; color: rgba(255,255,255,0.5); max-width: 440px; line-height: 1.8; margin-bottom: 30px; letter-spacing: 0.05em; }
   .start-btn { padding: 16px 48px; border-radius: 999px; background: rgba(0, 150, 255, 0.1); border: 1px solid rgba(77, 195, 255, 0.4); color: #fff; font-size: 15px; letter-spacing: 0.2em; cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px); }
@@ -385,6 +396,10 @@
 
   <section id="start-layer">
     <video id="hero-video" muted loop playsinline autoplay preload="auto"></video>
+    <div class="start-emboss" aria-hidden="true">
+      <i class="emb emb-a"></i><i class="emb emb-b"></i><i class="emb emb-c"></i>
+      <i class="emb emb-d"></i><i class="emb emb-e"></i><i class="emb emb-f"></i>
+    </div>
     <h1 class="start-title">MBTI 人格测试</h1>
     <p class="start-desc">28 道情境题，测量你的核心四维偏好与「坚定/动荡」身份倾向。为了更好的沉浸体验，建议横屏作答。</p>
     <div class="start-tags">
@@ -690,8 +705,8 @@ skipOrientationBtn.addEventListener('click', () => {
     if (info) {
       const anchor = DIM_ANCHOR[DIM_PAIR[info.dim]] || [0.5, 0.5];
       const side = DIM_SIDE[info.dim] || 1;
-      nx = anchor[0] + side * 0.055 + (rnd() - 0.5) * 0.2;
-      ny = anchor[1] + (rnd() - 0.5) * 0.18;
+      nx = anchor[0] + side * 0.085 + (rnd() - 0.5) * 0.34;
+      ny = anchor[1] + (rnd() - 0.5) * 0.30;
       warm = rnd() < (side > 0 ? 0.34 : 0.16);
     } else {
       nx = rnd(); ny = rnd(); warm = rnd() < 0.28;
@@ -700,7 +715,7 @@ skipOrientationBtn.addEventListener('click', () => {
     return {
       nx: Math.max(0.03, Math.min(0.97, nx)),
       ny: Math.max(0.04, Math.min(0.96, ny)),
-      r: (1.0 + rnd() * 1.2) * boost,
+      r: (1.9 + rnd() * 1.9) * boost,
       ph: rnd() * Math.PI * 2,
       tw: 0.5 + rnd() * 1.3,
       born: bornAt,
@@ -785,13 +800,13 @@ skipOrientationBtn.addEventListener('click', () => {
       s.ph += s.tw * dt * 0.0013;
       const tw = 0.55 + 0.45 * Math.sin(s.ph);
       const age = Math.min(1, (now - s.born) / 900);
-      const halo = (16 + s.r * 8) * (0.85 + tw * 0.15);
+      const halo = (26 + s.r * 13) * (0.85 + tw * 0.15);
       const px = s.nx * W, py = s.ny * H;
       ctx.globalAlpha = Math.min(1, 0.82 * tw * age);
       ctx.drawImage(s.warm ? sprites.warm : sprites.dust, px - halo / 2, py - halo / 2, halo, halo);
       ctx.globalAlpha = Math.min(1, 0.95 * age);
       ctx.fillStyle = s.warm ? '#fff2d2' : '#ffffff';
-      const sr = Math.max(2.2, s.r * 2.3);
+      const sr = Math.max(4.4, s.r * 2.7);
       sparklePath(ctx, px, py, sr, sr * 0.18);
       ctx.fill();
     }
