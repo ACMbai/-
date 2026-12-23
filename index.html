@@ -91,12 +91,24 @@
   #question-text { font-size: 18px; line-height: 1.6; color: #f2f2f5; margin-bottom: 16px; text-align: center; font-weight: 500; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
   
   .options-wrap { display: flex; flex-direction: column; gap: 8px; }
-  .option { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.3s ease; outline: none; }
-  @media (hover: hover) and (pointer: fine) { .option:hover { background: rgba(77, 195, 255, 0.1); border-color: rgba(77, 195, 255, 0.5); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0, 150, 255, 0.2); } }
+  /* 选项皮肤：内部半透明玻璃 + 星砂微光 */
+  .option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background-color: rgba(255,255,255,0.03); background-image: linear-gradient(152deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 46%, rgba(120,200,255,0.05) 100%); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -12px 24px rgba(0,0,0,0.12), 0 6px 18px rgba(0,0,0,0.2); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; outline: none; }
+  /* 星砂层：细小星点在按钮内部缓慢呼吸 */
+  .option::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0.62; background-image: radial-gradient(1.3px 1.3px at 7% 28%, rgba(255,255,255,0.95), transparent 72%), radial-gradient(1px 1px at 15% 74%, rgba(190,230,255,0.85), transparent 72%), radial-gradient(1.7px 1.7px at 24% 40%, rgba(255,255,255,0.8), transparent 72%), radial-gradient(1px 1px at 33% 84%, rgba(210,235,255,0.75), transparent 72%), radial-gradient(1.4px 1.4px at 41% 20%, rgba(255,255,255,0.9), transparent 72%), radial-gradient(1px 1px at 50% 62%, rgba(180,220,255,0.7), transparent 72%), radial-gradient(1.2px 1.2px at 58% 34%, rgba(255,255,255,0.85), transparent 72%), radial-gradient(1px 1px at 66% 78%, rgba(200,235,255,0.7), transparent 72%), radial-gradient(1.6px 1.6px at 74% 46%, rgba(255,255,255,0.85), transparent 72%), radial-gradient(1px 1px at 82% 24%, rgba(190,225,255,0.6), transparent 72%), radial-gradient(1.2px 1.2px at 90% 70%, rgba(255,255,255,0.75), transparent 72%), radial-gradient(1px 1px at 96% 40%, rgba(200,235,255,0.55), transparent 72%), radial-gradient(1px 1px at 12% 52%, rgba(255,255,255,0.5), transparent 72%), radial-gradient(1px 1px at 46% 88%, rgba(255,255,255,0.45), transparent 72%); animation: sandTwinkle 7.5s ease-in-out infinite; }
+  .option:nth-child(2)::before { animation-delay: -1.6s; }
+  .option:nth-child(3)::before { animation-delay: -3.1s; }
+  .option:nth-child(4)::before { animation-delay: -4.7s; }
+  .option:nth-child(5)::before { animation-delay: -6.2s; }
+  /* 顶部内高光，让玻璃更有厚度 */
+  .option::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(120% 92% at 50% -22%, rgba(255,255,255,0.16), transparent 62%); }
+  .option > * { position: relative; z-index: 1; }
+  @keyframes sandTwinkle { 0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0); } 50% { opacity: 0.85; transform: translate3d(0, -1px, 0); } }
+  @media (hover: hover) and (pointer: fine) { .option:hover { background-color: rgba(77, 195, 255, 0.13); border-color: rgba(77, 195, 255, 0.5); transform: translateY(-2px); box-shadow: 0 6px 22px rgba(0, 150, 255, 0.24), inset 0 1px 0 rgba(255,255,255,0.2); } }
   .option:active { transform: translateY(0) scale(0.99); }
   .option:focus { outline: none; }
   /* 选中瞬间的高亮反馈 */
-  .option.picked { background: rgba(77, 195, 255, 0.22); border-color: rgba(130, 228, 255, 0.9); box-shadow: 0 0 26px rgba(77, 195, 255, 0.42), inset 0 0 18px rgba(77, 195, 255, 0.12); transform: translateY(-1px) scale(1.012); }
+  .option.picked { background-color: rgba(77, 195, 255, 0.26); border-color: rgba(130, 228, 255, 0.9); box-shadow: 0 0 26px rgba(77, 195, 255, 0.42), inset 0 0 18px rgba(77, 195, 255, 0.14); transform: translateY(-1px) scale(1.012); }
+  .option.picked::before { opacity: 0.95; animation: none; }
   .option.picked .tag { background: rgba(120, 225, 255, 0.95); color: #041222; border-color: transparent; box-shadow: 0 0 16px rgba(120, 225, 255, 0.7); }
   .option .tag { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: rgba(77, 195, 255, 0.95); background: rgba(0, 150, 255, 0.15); border: 1px solid rgba(77, 195, 255, 0.3); }
 
