@@ -1778,9 +1778,11 @@ initHeroVideo();
     c.shadowBlur = 15 * scale;
     c.fillText(type, cx, cy + r * 0.46);
     c.shadowBlur = 0;
-    c.font = '400 ' + Math.max(8, fs * 0.42).toFixed(0) + 'px "Microsoft YaHei", sans-serif';
-    c.fillStyle = 'rgba(255,255,255,0.55)';
-    c.fillText(nameOf(type), cx, cy + r * 0.8);
+    if (r >= 34) {
+      c.font = '400 ' + Math.max(8, fs * 0.42).toFixed(0) + 'px "Microsoft YaHei", sans-serif';
+      c.fillStyle = 'rgba(255,255,255,0.55)';
+      c.fillText(nameOf(type), cx, cy + r * 0.8);
+    }
     c.restore();
   }
   function draw() {
@@ -1790,19 +1792,44 @@ initHeroVideo();
     cv.height = Math.round(h * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
-    /* 竖屏用 2×8，横屏用 4×4，保证 16 个圆盘全部在窗口内 */
+    /* 16 个圆盘沿椭圆环按弧长等分，环绕中央的标题文字区 */
     const portrait = w / h < 0.95;
-    const cols = portrait ? 2 : 4, rows = portrait ? 8 : 4;
     const base = Math.min(w, h);
-    const pad = Math.max(6, base * 0.014), gap = Math.max(5, base * 0.010);
-    const cw = (w - pad * 2 - gap * (cols - 1)) / cols;
-    const ch = (h - pad * 2 - gap * (rows - 1)) / rows;
-    const r = Math.min(cw, ch) * 0.46;
-    const scale = Math.max(0.62, Math.min(cw / 480, ch / 270));
+    const cx = w / 2, cy = h * 0.5;
+    const rx = w * 0.40;
+    const ry = h * (portrait ? 0.40 : 0.375);
+    /* 先按等角度采样累积弧长，再按弧长 16 等分取点，保证圆间距均匀 */
+    const steps = 1440, cum = [0];
+    let lx = 0, ly = -ry;
+    for (let k = 1; k <= steps; k++) {
+      const a = -Math.PI / 2 + (Math.PI * 2 * k) / steps;
+      const x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+      cum.push(cum[k - 1] + Math.hypot(x - lx, y - ly));
+      lx = x; ly = y;
+    }
+    const total = cum[steps], ring = [], rads = [];
+    for (let i = 0, j = 0; i < 16; i++) {
+      const target = (total * i) / 16;
+      while (j < steps - 1 && cum[j + 1] < target) j++;
+      const seg = cum[j + 1] - cum[j];
+      const t = seg > 0 ? (target - cum[j]) / seg : 0;
+      const a = -Math.PI / 2 + (Math.PI * 2 * (j + t)) / steps;
+      ring.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+    }
+    /* 统一半径：取相邻间距的一半，再受屏幕边缘约束，保证不重叠也不出界 */
+    let gapMin = Infinity;
     for (let i = 0; i < 16; i++) {
-      const t = TYPES16[i];
-      const col = i % cols, row = (i / cols) | 0;
-      drawOrb(pad + col * (cw + gap) + cw / 2, pad + row * (ch + gap) + ch / 2, r, t, TYPE_ACCENT[t] || '150,200,255', scale);
+      const p = ring[i], q = ring[(i + 1) % 16];
+      gapMin = Math.min(gapMin, Math.hypot(p.x - q.x, p.y - q.y));
+    }
+    for (let i = 0; i < 16; i++) {
+      const p = ring[i];
+      const edge = Math.min(p.x - 2, w - 2 - p.x, p.y - 2, h - 2 - p.y);
+      rads.push(Math.max(13, Math.min(gapMin * 0.46, edge, base * 0.13)));
+    }
+    for (let i = 0; i < 16; i++) {
+      const t = TYPES16[i], r = rads[i];
+      drawOrb(ring[i].x, ring[i].y, r, t, TYPE_ACCENT[t] || '150,200,255', Math.max(0.62, Math.min(1.6, r / 62)));
     }
     /* 四角压暗 */
     const vg = c.createRadialGradient(w / 2, h * 0.44, base * 0.14, w / 2, h * 0.44, Math.max(w, h) * 0.74);
@@ -1810,16 +1837,17 @@ initHeroVideo();
     vg.addColorStop(1, 'rgba(2,5,12,0.8)');
     c.fillStyle = vg;
     c.fillRect(0, 0, w, h);
-    /* 中央文字区再压一层，保证标题/描述/按钮清晰 */
+    /* 环内中央再压一层，形状贴合椭圆环内部，保证标题/描述/按钮清晰且不压到圆盘 */
     c.save();
-    c.translate(w / 2, h * 0.45);
-    c.scale(1, portrait ? 0.3 : 0.42);
-    const cg = c.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) * (portrait ? 0.46 : 0.4));
-    cg.addColorStop(0, 'rgba(2,5,12,0.82)');
-    cg.addColorStop(0.62, 'rgba(2,5,12,0.6)');
+    c.translate(cx, cy);
+    c.scale(1, ry / rx);
+    const inner = rx * (portrait ? 1.15 : 0.96);
+    const cg = c.createRadialGradient(0, 0, 0, 0, 0, inner);
+    cg.addColorStop(0, 'rgba(2,5,12,0.74)');
+    cg.addColorStop(0.6, 'rgba(2,5,12,0.52)');
     cg.addColorStop(1, 'rgba(2,5,12,0)');
     c.fillStyle = cg;
-    c.beginPath(); c.arc(0, 0, Math.max(w, h) * (portrait ? 0.46 : 0.4), 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(0, 0, inner, 0, Math.PI * 2); c.fill();
     c.restore();
   }
   let resizeTimer = 0;
