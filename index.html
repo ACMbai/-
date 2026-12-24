@@ -106,7 +106,7 @@
   
   .options-wrap { display: flex; flex-direction: column; gap: 8px; }
   /* 选项皮肤：内部半透明玻璃 + 星砂微光 */
-  .option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background-color: rgba(255,255,255,0.03); background-image: linear-gradient(152deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 46%, rgba(120,200,255,0.05) 100%); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -12px 24px rgba(0,0,0,0.12), 0 6px 18px rgba(0,0,0,0.2); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; outline: none; }
+  .option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background-color: rgba(255,255,255,0.03); background-image: linear-gradient(152deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 46%, rgba(120,200,255,0.05) 100%); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -12px 24px rgba(0,0,0,0.12), 0 6px 18px rgba(0,0,0,0.2); color: #e9e9ee; font-family: inherit; font-size: 14px; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; outline: none; }
   /* 星砂层：细小星点在按钮内部缓慢呼吸 */
   .option::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0.62; background-image: radial-gradient(1.3px 1.3px at 7% 28%, rgba(255,255,255,0.95), transparent 72%), radial-gradient(1px 1px at 15% 74%, rgba(190,230,255,0.85), transparent 72%), radial-gradient(1.7px 1.7px at 24% 40%, rgba(255,255,255,0.8), transparent 72%), radial-gradient(1px 1px at 33% 84%, rgba(210,235,255,0.75), transparent 72%), radial-gradient(1.4px 1.4px at 41% 20%, rgba(255,255,255,0.9), transparent 72%), radial-gradient(1px 1px at 50% 62%, rgba(180,220,255,0.7), transparent 72%), radial-gradient(1.2px 1.2px at 58% 34%, rgba(255,255,255,0.85), transparent 72%), radial-gradient(1px 1px at 66% 78%, rgba(200,235,255,0.7), transparent 72%), radial-gradient(1.6px 1.6px at 74% 46%, rgba(255,255,255,0.85), transparent 72%), radial-gradient(1px 1px at 82% 24%, rgba(190,225,255,0.6), transparent 72%), radial-gradient(1.2px 1.2px at 90% 70%, rgba(255,255,255,0.75), transparent 72%), radial-gradient(1px 1px at 96% 40%, rgba(200,235,255,0.55), transparent 72%), radial-gradient(1px 1px at 12% 52%, rgba(255,255,255,0.5), transparent 72%), radial-gradient(1px 1px at 46% 88%, rgba(255,255,255,0.45), transparent 72%); animation: sandTwinkle 7.5s ease-in-out infinite; }
   .option:nth-child(2)::before { animation-delay: -1.6s; }
@@ -1147,7 +1147,7 @@ function ensureAudioCtx() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-function playTone(freqStart, freqEnd, duration, volume) {
+function playTone(freqStart, freqEnd, duration, volume, dest) {
   const ac = ensureAudioCtx();
   if (!ac) return;
   const t = ac.currentTime;
@@ -1157,11 +1157,12 @@ function playTone(freqStart, freqEnd, duration, volume) {
   osc.frequency.setValueAtTime(freqStart, t);
   osc.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
   // 整体压低音量，避免游戏音效盖住背景音乐
-  const vol = volume * 0.6;
+  const vol = volume * 0.5;
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.linearRampToValueAtTime(vol, t + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-  osc.connect(gain); gain.connect(ac.destination);
+  // 传入 dest 时挂到关卡 BGM 的总线上，音效响度随音乐一起受控，不会喧宾夺主
+  osc.connect(gain); gain.connect(dest || ac.destination);
   osc.start(t); osc.stop(t + duration + 0.03);
 }
 
@@ -1526,15 +1527,20 @@ function renderQuestion() {
   };
 
   const keys = ['a', 'b', 'c', 'd', 'e'];
+  // 切题时先冻结过渡再复位，避免上一题的选中高亮过渡残留到新题
   optionBtns.forEach((btn, i) => {
+    btn.style.transition = 'none';
     btn.classList.remove('picked');
+    btn.blur();
     btn.style.transform = '';
     btn.style.filter = '';
-    btn.style.transition = '';
     const opt = q[keys[i]];
     if (opt) { btn.style.display = 'flex'; btn.querySelector('.option-text').textContent = opt.text; }
     else { btn.style.display = 'none'; }
   });
+  // 强制重排后恢复 CSS 过渡，新题一出现就是干净的初始状态
+  if (optionBtns[0]) void optionBtns[0].offsetWidth;
+  optionBtns.forEach(btn => { btn.style.transition = ''; });
   
   prevBtn.disabled = (currentIndex === 0);
 
@@ -1579,8 +1585,14 @@ function handleChoice(choiceKey) {
   const chosen = optionBtns.filter(b => b.dataset.choice === choiceKey)[0];
   if (chosen) {
     chosen.classList.add('picked');
-    // 切题前就撤掉高亮，避免过渡颜色残留到下一题
-    setTimeout(() => { chosen.classList.remove('picked'); chosen.blur(); }, 150);
+    // 高亮只做瞬时反馈：短促亮起后硬复位（不经过渡），避免颜色拖影到下一题
+    setTimeout(() => {
+      chosen.style.transition = 'none';
+      chosen.classList.remove('picked');
+      void chosen.offsetWidth;
+      chosen.style.transition = '';
+      chosen.blur();
+    }, 130);
   }
   if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
 
@@ -3175,6 +3187,8 @@ function hitStar() {
   if (gActive < 0) return;
   const s = gStars[gActive];
   const isSlide = s.mode === 'slide';
+  /* 判定音效走关卡 BGM 总线：响度与音乐同步，不会盖住背景音乐 */
+  const sfxBus = stageMusic.playing ? stageMusic.gain : null;
   const now = performance.now();
   const ratio = Math.min(1, (now - gActivatedAt) / s.life);
   const idxs = chainIndexes(gActive);
@@ -3228,14 +3242,14 @@ function hitStar() {
   });
 
   if (isSlide) {
-    playTone(880, 1320, 0.12, 0.03);
-    setTimeout(() => playTone(1180, 1760, 0.14, 0.03), 70);
+    playTone(880, 1320, 0.12, 0.03, sfxBus);
+    setTimeout(() => playTone(1180, 1760, 0.14, 0.03, sfxBus), 70);
   } else if (judge === '完美') {
-    playTone(1040, 1560, 0.15, 0.034);
+    playTone(1040, 1560, 0.15, 0.034, sfxBus);
   } else if (judge === '优秀') {
-    playTone(900, 1400, 0.14, 0.032);
+    playTone(900, 1400, 0.14, 0.032, sfxBus);
   } else {
-    playTone(660 + gCombo * 20, 990 + gCombo * 20, 0.12, 0.026);
+    playTone(660 + gCombo * 20, 990 + gCombo * 20, 0.12, 0.026, sfxBus);
   }
   if (navigator.vibrate) { try { navigator.vibrate(judge === '完美' ? 16 : 8); } catch (e) {} }
 
@@ -3260,7 +3274,7 @@ function missStar() {
   gAttempts++;
   gHp = Math.max(0, gHp - 1);
   updateHp();
-  playTone(320, 190, 0.18, 0.028);
+  playTone(320, 190, 0.18, 0.028, stageMusic.playing ? stageMusic.gain : null);
   if (navigator.vibrate) { try { navigator.vibrate(24); } catch (e) {} }
   gActive = -1;
   updateHud();
@@ -3508,9 +3522,10 @@ function slidePoint(e) {
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 
-function slideProgressAt(x, y) {
+/* 返回手指位置到滑动链的最近距离与对应的链上进度 */
+function slideTrack(x, y) {
   const idxs = chainIndexes(gActive);
-  if (idxs.length < 2) return 0;
+  if (idxs.length < 2) return { dist: Infinity, progress: 0 };
   const segs = [];
   let total = 0;
   for (let k = 0; k < idxs.length - 1; k++) {
@@ -3520,18 +3535,21 @@ function slideProgressAt(x, y) {
     segs.push({ pa: pa, pb: pb, len: len });
     total += len;
   }
-  let best = 0, bestDist = Infinity, bestT = 0;
+  let bestDist = Infinity, bestProg = 0, done = 0;
   for (let k = 0; k < segs.length; k++) {
     const s = segs[k];
     const ax = s.pb.x - s.pa.x, ay = s.pb.y - s.pa.y;
     const t = Math.max(0, Math.min(1, ((x - s.pa.x) * ax + (y - s.pa.y) * ay) / (ax * ax + ay * ay || 1)));
     const px = s.pa.x + ax * t, py = s.pa.y + ay * t;
     const d = Math.hypot(x - px, y - py);
-    if (d < bestDist) { bestDist = d; best = k; bestT = t; }
+    if (d < bestDist) { bestDist = d; bestProg = (done + s.len * t) / total; }
+    done += s.len;
   }
-  let done = 0;
-  for (let k = 0; k < best; k++) done += segs[k].len;
-  return Math.max(0, Math.min(1, (done + segs[best].len * bestT) / total));
+  return { dist: bestDist, progress: Math.max(0, Math.min(1, bestProg)) };
+}
+
+function slideProgressAt(x, y) {
+  return slideTrack(x, y).progress;
 }
 
 function updateSlide(x, y) {
@@ -3539,7 +3557,7 @@ function updateSlide(x, y) {
   gSlide.pointer = { x: x, y: y };
   const t = slideProgressAt(x, y);
   if (t > gSlide.progress) gSlide.progress = t;
-  if (gSlide.progress >= 0.97) {
+  if (gSlide.progress >= 0.94) {
     gSlide.progress = 1;
     hitStar();
   }
@@ -3550,15 +3568,22 @@ function beginAt(p) {
   if (!gRunning || gComplete || gActive < 0 || gSlide) return false;
   const s = gStars[gActive];
   const cur = starPos(s, gActive);
-  const hitR = Math.max(64, starRadius() * 3.4);
+  const hitR = Math.max(70, starRadius() * 3.6);
+  if (s.mode === 'slide') {
+    /* 滑动链：按住链首，或落在整条链的轨迹附近都可以起滑 */
+    const nearFirst = Math.hypot(p.x - cur.x, p.y - cur.y) <= hitR;
+    const track = slideTrack(p.x, p.y);
+    if (!nearFirst && track.dist > Math.max(48, starRadius() * 2.8)) {
+      gRipples.push({ x: p.x, y: p.y, at: performance.now() });
+      return false;
+    }
+    gSlide = { progress: nearFirst ? 0 : track.progress, pointer: p };
+    playTone(520, 620, 0.06, 0.014, stageMusic.playing ? stageMusic.gain : null);
+    return true;
+  }
   if (Math.hypot(p.x - cur.x, p.y - cur.y) > hitR) {
     gRipples.push({ x: p.x, y: p.y, at: performance.now() });
     return false;
-  }
-  if (s.mode === 'slide') {
-    gSlide = { progress: 0, pointer: p };
-    playTone(520, 620, 0.06, 0.014);
-    return true;
   }
   hitStar();
   return true;
@@ -3584,8 +3609,10 @@ window.addEventListener('pointermove', onPointerMove, { passive: false });
 // touch 兜底：部分移动端不派发 pointer 事件，或 pointermove 被系统接管
 gameCanvas.addEventListener('touchstart', (e) => {
   if (!e.touches[0]) return;
+  // 阻止浏览器的触摸手势接管，避免滑动中被 pointercancel 打断
+  if (e.cancelable) e.preventDefault();
   beginAt(slidePoint(e.touches[0]));
-}, { passive: true });
+}, { passive: false });
 
 gameCanvas.addEventListener('touchmove', (e) => {
   if (!e.touches[0]) return;
@@ -3599,7 +3626,7 @@ function endSlideAt(p) {
   if (!gSlide) return;
   updateSlide(p.x, p.y);
   if (!gSlide) return;
-  if (gSlide.progress >= 0.96) {
+  if (gSlide.progress >= 0.94) {
     gSlide.progress = 1;
     hitStar();
   } else {
@@ -3614,7 +3641,10 @@ window.addEventListener('pointerup', endSlide);
 gameCanvas.addEventListener('touchend', (e) => {
   if (e.changedTouches && e.changedTouches[0]) endSlideAt(slidePoint(e.changedTouches[0]));
 }, { passive: true });
-gameCanvas.addEventListener('pointercancel', () => { gSlide = null; });
+gameCanvas.addEventListener('pointercancel', () => {
+  // 滑到一半被系统手势取消时按最后位置判定，避免进度被直接丢弃导致「滑不动」
+  if (gSlide) endSlideAt(gSlide.pointer || { x: 0, y: 0 });
+});
 
 
 
