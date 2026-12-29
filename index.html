@@ -1439,8 +1439,9 @@ function renderLastResult() {
 renderLastResult();
 
 musicToggle.addEventListener('click', () => {
+  cancelAnimationFrame(bgmRaf);
   if (musicPlaying) { bgm.pause(); musicToggle.classList.add('muted'); }
-  else { bgm.play().catch(() => {}); musicToggle.classList.remove('muted'); }
+  else { bgm.volume = 0.6; bgm.play().catch(() => {}); musicToggle.classList.remove('muted'); }
   musicPlaying = !musicPlaying;
 });
 
@@ -1764,18 +1765,56 @@ function resetTypeFlash() {
   typeFlashSub.textContent = '';
 }
 
-/* 影片期间暂停的背景音乐，在转入结果页时平滑淡入 */
-function fadeBgmIn() {
+/* ===== 背景音乐 ↔ 影片原声 音量交叉淡化，保证衔接自然 ===== */
+let bgmRaf = 0, videoRaf = 0;
+/* 通用音量渐变：duration 毫秒内把 el.volume 缓出过渡到 to，返回 rAF 句柄 */
+function rampVolume(el, to, duration, done) {
+  const from = el.volume, t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 2.2); // easeOut，听感更自然
+    el.volume = from + (to - from) * e;
+    if (p < 1) { const id = requestAnimationFrame(step); if (el === video) videoRaf = id; }
+    else { el.volume = to; if (done) done(); }
+  };
+  const id = requestAnimationFrame(step);
+  if (el === video) videoRaf = id;
+  return id;
+}
+
+/* 影片开始：BGM 渐弱到 0 后暂停，避免硬切 */
+function fadeBgmOut(duration) {
+  cancelAnimationFrame(bgmRaf);
+  const from = bgm.volume;
+  if (from <= 0.001 || bgm.paused) { musicPlaying = false; musicToggle.classList.add('muted'); return; }
+  const t0 = performance.now(), dur = duration || 1900;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    bgm.volume = from * (1 - p);
+    if (p < 1) bgmRaf = requestAnimationFrame(step);
+    else {
+      try { bgm.pause(); } catch (e) {}
+      bgm.volume = 0;
+      musicPlaying = false;
+      musicToggle.classList.add('muted');
+    }
+  };
+  bgmRaf = requestAnimationFrame(step);
+}
+
+/* 影片结束：BGM 在结果页缓缓渐强 */
+function fadeBgmIn(duration) {
   try {
+    cancelAnimationFrame(bgmRaf);
     bgm.volume = 0.0001;
     const p = bgm.play();
-    const ramp = () => {
-      const v = bgm.volume;
-      if (v < 0.6) { bgm.volume = Math.min(0.6, v + 0.035); requestAnimationFrame(ramp); }
+    const start = () => {
+      musicPlaying = true;
+      musicToggle.classList.remove('muted');
+      rampVolume(bgm, 0.6, duration || 2400);
     };
-    const ok = () => { musicPlaying = true; musicToggle.classList.remove('muted'); ramp(); };
-    if (p && typeof p.then === 'function') p.then(ok).catch(() => {});
-    else ok();
+    if (p && typeof p.then === 'function') p.then(start).catch(() => {});
+    else start();
   } catch (e) {}
 }
 
@@ -1789,9 +1828,9 @@ function finishQuiz() {
   card.style.opacity = '0'; card.style.transform = 'scale(0.9)';
   quizLayer.style.pointerEvents = 'none';
 
-  /* 记录 BGM 状态并在墨幕升起时淡出 */
-  bgmWasPlaying = musicPlaying;
-  if (musicPlaying) { bgm.pause(); musicToggle.classList.add('muted'); musicPlaying = false; }
+  /* 记录 BGM 状态并在墨幕升起时平滑渐弱，与影片声音交叉淡化（以实际播放状态为准） */
+  bgmWasPlaying = !bgm.paused;
+  if (bgmWasPlaying) fadeBgmOut(2000);
 
   openCurtain();
   startReveal(currentType);   // 立即开始预载，与卡片退场并行，缩短等待
@@ -1813,6 +1852,9 @@ function startReveal(type) {
   curtainBarFill.style.transform = '';
   videoSound.classList.add('is-muted');
   video.muted = false;
+  cancelAnimationFrame(videoRaf);
+  video.volume = 0;   /* 起播后由渐强曲线推到目标音量 */
+  videoFadingOut = false;
   video.classList.remove('show');
   video.pause();
   video.currentTime = 0;
@@ -1828,6 +1870,8 @@ function startReveal(type) {
 }
 
 let stallTimer = null, revealStartedAt = 0;
+let videoFadingOut = false;
+const VIDEO_VOL = 0.95;
 function armStallWatch() {
   clearTimeout(stallTimer);
   stallTimer = setTimeout(() => {
@@ -1850,8 +1894,12 @@ video.addEventListener('canplay', () => {
   if (p && typeof p.catch === 'function') {
     p.then(() => {
       videoSound.classList.remove('is-muted');
+      /* 影片原声从 0 缓缓渐强，与正在渐弱的 BGM 交叉淡化 */
+      cancelAnimationFrame(videoRaf);
+      rampVolume(video, VIDEO_VOL, 3000);
     }).catch(() => {
       video.muted = true;
+      video.volume = 0;
       videoSound.classList.add('is-muted');
       const p2 = video.play();
       if (p2 && typeof p2.catch === 'function') p2.catch(() => { if (!finished) endVideo(); });
@@ -1876,7 +1924,14 @@ video.addEventListener('playing', () => {
 
 video.addEventListener('timeupdate', () => {
   if (!video.duration) return;
-  videoProgress.style.width = (video.currentTime / video.duration * 100) + '%';
+  const ratio = video.currentTime / video.duration;
+  videoProgress.style.width = (ratio * 100) + '%';
+  /* 最后 2.5 秒影片原声渐弱，与结果页 BGM 渐强交叉 */
+  if (!videoFadingOut && !video.muted && video.duration - video.currentTime <= 2.5 && video.duration - video.currentTime > 0) {
+    videoFadingOut = true;
+    cancelAnimationFrame(videoRaf);
+    rampVolume(video, 0, 2500);
+  }
 });
 
 /* 下载进度：墨幕进度条反映真实缓冲量，同时证明网络仍在推进、续期等待 */
@@ -1907,19 +1962,32 @@ video.addEventListener('error', () => {
 
 video.addEventListener('ended', () => { if (revealActive) endVideo(); });
 
-videoSkip.addEventListener('click', () => endVideo());
+/* 跳过/ESC：先让影片声音快速渐弱再收尾，避免戛然而止 */
+function skipVideo() {
+  if (finished) return;
+  if (!video.muted && video.volume > 0.02) {
+    cancelAnimationFrame(videoRaf);
+    rampVolume(video, 0, 420, () => endVideo());
+  } else {
+    endVideo();
+  }
+}
+videoSkip.addEventListener('click', skipVideo);
 videoSound.addEventListener('click', () => {
   const wantMute = !video.muted;
   video.muted = wantMute;
   videoSound.classList.toggle('is-muted', wantMute);
   if (!wantMute) {
     videoSoundHint.classList.remove('show');
+    video.volume = 0;
     const p = video.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    if (p && typeof p.catch === 'function') {
+      p.then(() => { cancelAnimationFrame(videoRaf); rampVolume(video, VIDEO_VOL, 1400); }).catch(() => {});
+    }
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && revealActive && !finished) endVideo();
+  if (e.key === 'Escape' && revealActive && !finished) skipVideo();
 });
 
 /* 结果页环境：优先无文字循环版影片，否则使用海报帧 */
@@ -1953,6 +2021,7 @@ function endVideo() {
   finished = true; revealActive = false;
   clearTimeout(stallTimer);
   clearEndTimers();
+  cancelAnimationFrame(videoRaf);
   videoUi.classList.remove('show');
   videoSoundHint.classList.remove('show');
   landscapeHint.classList.remove('show');
@@ -1963,8 +2032,8 @@ function endVideo() {
   /* 2) 墨幕光晕扩散，影片沉入黑场，避免硬切 */
   inkCurtain.classList.add('charged', 'bloom');
   video.classList.remove('show');
-  /* 3) 背景音乐在黑场中淡入，保持氛围连续 */
-  if (bgmWasPlaying) later(fadeBgmIn, 950);
+  /* 3) 背景音乐在黑场中缓缓渐强，与影片尾音交叉 */
+  if (bgmWasPlaying) later(fadeBgmIn, 350);
   /* 4) 墨幕缓缓退去，露出海报环境 */
   later(() => inkCurtain.classList.remove('show'), 1500);
   /* 5) 类型大字在光晕之上浮现，随后粒子消散进入结果页 */
@@ -2734,7 +2803,7 @@ rewatchBtn.addEventListener('click', () => {
   document.getElementById('result-bar').classList.remove('show');
   resultLayer.classList.remove('show');
   stopResultLoop();
-  if (musicPlaying) { bgmWasPlaying = true; bgm.pause(); musicToggle.classList.add('muted'); musicPlaying = false; }
+  if (!bgm.paused) { bgmWasPlaying = true; fadeBgmOut(1200); }
   openCurtain();
   setTimeout(() => startReveal(currentType), 380);
 });
