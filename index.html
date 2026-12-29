@@ -1154,6 +1154,7 @@ const videoSound = document.getElementById('video-sound');
 const videoSoundHint = document.getElementById('video-sound-hint');
 const videoProgress = document.querySelector('#video-progress i');
 const inkCurtain = document.getElementById('ink-curtain');
+const curtainBarFill = document.querySelector('.curtain-bar i');
 const resultAmbientVideo = document.getElementById('result-ambient-video');
 const heroVideo = document.getElementById('hero-video');
 const resultAmbient = document.getElementById('result-ambient');
@@ -1800,12 +1801,16 @@ function finishQuiz() {
 function startReveal(type) {
   const paths = typeMedia(type);
   finished = false; videoStarted = false; revealActive = true; revealPlayRequested = false; triedFallbackVideo = false;
+  revealStartedAt = Date.now();
+  clearTimeout(stallTimer);
   clearEndTimers();
   resetTypeFlash();
   stopResultLoop();
   videoUi.classList.remove('show');
   videoSoundHint.classList.remove('show');
   videoProgress.style.width = '0%';
+  curtainBarFill.style.animation = '';
+  curtainBarFill.style.transform = '';
   videoSound.classList.add('is-muted');
   video.muted = false;
   video.classList.remove('show');
@@ -1818,9 +1823,20 @@ function startReveal(type) {
   video.src = src;
   video.load();
 
-  videoFallbackTimer = setTimeout(() => {
-    if (!videoStarted && !finished) endVideo();
-  }, 15000);
+  /* 慢网络下按缓冲进度续期：只要还在下载就不判失败；连续 20 秒无进展才兜底 */
+  armStallWatch();
+}
+
+let stallTimer = null, revealStartedAt = 0;
+function armStallWatch() {
+  clearTimeout(stallTimer);
+  stallTimer = setTimeout(() => {
+    if (!videoStarted && !finished) {
+      /* 总等待超过 60 秒也强制继续，避免一直停在墨幕 */
+      if (Date.now() - revealStartedAt > 60000) endVideo();
+      else armStallWatch();
+    }
+  }, 20000);
 }
 
 video.addEventListener('canplay', () => {
@@ -1848,7 +1864,7 @@ video.addEventListener('canplay', () => {
 video.addEventListener('playing', () => {
   if (!revealActive) return;
   videoStarted = true;
-  clearTimeout(videoFallbackTimer);
+  clearTimeout(stallTimer);
   /* 影片已盖住墨幕，加载装饰随之退场，结尾墨幕只保留光晕 */
   inkCurtain.classList.add('charged');
   videoUi.classList.add('show');
@@ -1861,6 +1877,17 @@ video.addEventListener('playing', () => {
 video.addEventListener('timeupdate', () => {
   if (!video.duration) return;
   videoProgress.style.width = (video.currentTime / video.duration * 100) + '%';
+});
+
+/* 下载进度：墨幕进度条反映真实缓冲量，同时证明网络仍在推进、续期等待 */
+video.addEventListener('progress', () => {
+  if (!revealActive || videoStarted) return;
+  if (video.buffered.length && video.duration) {
+    const ratio = Math.min(1, video.buffered.end(video.buffered.length - 1) / video.duration);
+    curtainBarFill.style.animation = 'none';
+    curtainBarFill.style.transform = 'scaleX(' + Math.max(0.08, ratio).toFixed(3) + ')';
+    armStallWatch();
+  }
 });
 
 video.addEventListener('error', () => {
@@ -1924,7 +1951,7 @@ function stopResultLoop() {
 function endVideo() {
   if (finished) return;
   finished = true; revealActive = false;
-  clearTimeout(videoFallbackTimer);
+  clearTimeout(stallTimer);
   clearEndTimers();
   videoUi.classList.remove('show');
   videoSoundHint.classList.remove('show');
