@@ -864,16 +864,21 @@ skipOrientationBtn.addEventListener('click', () => {
     });
   }
 
-  /* 星链物理：漂浮→静止向指针聚集→连成球→指针移动即散开 */
+  /* 星链物理：漂浮→指针停顿 1s 缓慢吸附→连成球→指针一动立即散开 */
   function updateChain(dt, now) {
-    // 静止时长驱动聚集强度：约 0.9s 开始聚拢，3.2s 左右收成球
+    // 静止时长驱动聚集强度：停顿 1s 开始缓慢吸附，约 5s 收成完整球
     // 无人操作（无 pointer）时，页面加载 4s 后自动在屏幕中央聚一次，让访客第一眼看到星网球
     let idleT;
     if (mouseSeen) idleT = now - lastMoveT;
     else idleT = now - pageStartT - 1200;   // 加载后 1.2s 开始自动聚集
     gatherT = Math.max(0, idleT);
-    const targetGather = idleT > 800 ? Math.min(1, (idleT - 800) / 2400) : 0;
-    gather += (targetGather - gather) * Math.min(1, dt * 0.0032);
+    const HOLD_MS = 1000;                  // 停顿 1s 才开始吸附
+    const GATHER_MS = 4200;                // 吸附全程时长（缓慢）
+    const targetGather = idleT > HOLD_MS ? Math.min(1, (idleT - HOLD_MS) / GATHER_MS) : 0;
+    // 缓慢吸附（g 上升慢）、但散开要快（g 下降快），保证"一动就响应"
+    const easeUp = dt * 0.0022;            // 上升：约 0.45s 半衰，吸附平缓
+    const easeDown = dt * 0.012;           // 下降：约 0.08s 半衰，散开及时
+    gather += (targetGather - gather) * Math.min(1, targetGather > gather ? easeUp : easeDown);
     if (gather < 0.004) gather = 0;
 
     // 聚集中心点：有指针跟随指针，无人时取屏幕中央偏上
@@ -881,7 +886,7 @@ skipOrientationBtn.addEventListener('click', () => {
     const cy = mouseSeen ? mouse.y : H * 0.42;
 
     // 聚集时把每个节点的球心目标点固定（斐波那契球面），避免收成球后抖动
-    if (gather > 0.02 && idleT > 800) {
+    if (gather > 0.02 && idleT > HOLD_MS) {
       const R = gatherTargetR;
       for (let i = 0; i < chain.length; i++) {
         const c = chain[i];
@@ -906,19 +911,20 @@ skipOrientationBtn.addEventListener('click', () => {
       c.vy += Math.cos(c.ph * 1.3) * 0.000045 * dt;
 
       if (g > 0) {
-        // 聚集：拉向球面分布点；球成型后给轻微环绕扰动，保持"网球"呼吸感
+        // 聚集：缓慢拉向球面分布点；球成型后给轻微环绕扰动，保持"网球"呼吸感
         const tx = c.bx, ty = c.by;
-        c.vx += (tx - c.x) * 0.00016 * g * dt;
-        c.vy += (ty - c.y) * 0.00016 * g * dt;
+        c.vx += (tx - c.x) * 0.00008 * g * dt;
+        c.vy += (ty - c.y) * 0.00008 * g * dt;
         if (g > 0.85) {
           const ox = c.x - cx, oy = c.y - cy;
           c.vx += -oy * 0.000012 * dt * (g - 0.85) / 0.15;
           c.vy += ox * 0.000012 * dt * (g - 0.85) / 0.15;
         }
       }
-      // 阻尼
-      c.vx *= Math.pow(0.985, dt / 16.7);
-      c.vy *= Math.pow(0.985, dt / 16.7);
+      // 阻尼：聚集时阻尼更强（缓慢吸附不抖），散开时阻尼弱（快速回到漂浮）
+      const damp = g > 0.05 ? 0.972 : 0.988;
+      c.vx *= Math.pow(damp, dt / 16.7);
+      c.vy *= Math.pow(damp, dt / 16.7);
       c.x += c.vx * dt;
       c.y += c.vy * dt;
 
