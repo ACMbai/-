@@ -752,10 +752,10 @@ skipOrientationBtn.addEventListener('click', () => {
     else idleT = now - pageStartT - 1200;   // 加载后 1.2s 开始自动聚集
     gatherT = Math.max(0, idleT);
     const HOLD_MS = 1000;                  // 停顿 1s 才开始吸附
-    const GATHER_MS = 7500;                // 吸附全程时长（更缓慢）
+    const GATHER_MS = 11000;               // 吸附全程时长（非常缓慢，约 11s 才收成球）
     const targetGather = idleT > HOLD_MS ? Math.min(1, (idleT - HOLD_MS) / GATHER_MS) : 0;
     // 缓慢吸附（g 上升慢）、但散开要快（g 下降快），保证"一动就响应"
-    const easeUp = dt * 0.0012;            // 上升：约 0.83s 半衰，吸附更平缓
+    const easeUp = dt * 0.0007;            // 上升：约 1.4s 半衰，吸附非常平缓
     const easeDown = dt * 0.012;           // 下降：约 0.08s 半衰，散开及时
     gather += (targetGather - gather) * Math.min(1, targetGather > gather ? easeUp : easeDown);
     if (gather < 0.004) gather = 0;
@@ -800,7 +800,7 @@ skipOrientationBtn.addEventListener('click', () => {
         if (rangeFactor > 0) {
           // 聚集：缓慢拉向球面分布点；球成型后给轻微环绕扰动，保持"网球"呼吸感
           const tx = c.bx, ty = c.by;
-          const k = 0.00004 * g * rangeFactor;      // 吸附力再减半，更缓慢
+          const k = 0.000025 * g * rangeFactor;     // 吸附力再减半，非常缓慢
           c.vx += (tx - c.x) * k * dt;
           c.vy += (ty - c.y) * k * dt;
           if (g > 0.85 && dm < GATHER_RANGE) {
