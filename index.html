@@ -758,100 +758,92 @@ skipOrientationBtn.addEventListener('click', () => {
   }
 
   /* 星链物理：漂浮→指针停顿 1s 缓慢吸附→连成球→指针一动立即散开 */
-  // 答题页只捕获停留点附近的星尘与星链。
+  // 仅使用背景已有连线的星链节点。
   let quizAnchor = null, quizStillSince = 0, quizCaptureAt = 0;
-  let quizCaptured = [], quizDust = [], quizExtra = [], quizSize = '', quizReturning = [];
+  let quizCaptured = [], quizReturning = [], quizCenter = null, quizFollowAt = 0;
   function releaseQuizStars() {
+    const at = performance.now();
     for (const p of quizCaptured) {
-      if (p.qHold) {
-        p.qReturn = { sx: p.x, sy: p.y, tx: p.qHold.sx, ty: p.qHold.sy, at: performance.now() };
-        quizReturning.push(p);
-      }
+      const dx = p.x - quizCenter.x, dy = p.y - quizCenter.y;
+      const d = Math.hypot(dx, dy) || 1;
+      p.qReturn = {
+        x: p.x, y: p.y, at,
+        vx: dx / d * (0.045 + Math.random() * 0.035) + (Math.random() - 0.5) * 0.025,
+        vy: dy / d * (0.045 + Math.random() * 0.035) + (Math.random() - 0.5) * 0.025
+      };
+      quizReturning.push(p);
       p.qHold = null;
-      if (p.qChain) {
-        p.vx = (Math.random() - 0.5) * 0.012;
-        p.vy = (Math.random() - 0.5) * 0.012;
-      }
     }
-    quizCaptured = []; quizDust = []; quizCaptureAt = 0;
+    quizCaptured = []; quizCaptureAt = 0; quizFollowAt = 0; quizCenter = null;
   }
   function updateQuizReturns(now) {
     for (let i = quizReturning.length - 1; i >= 0; i--) {
       const p = quizReturning[i], q = p.qReturn;
-      const t = Math.min(1, (now - q.at) / 2200);
-      const e = 1 - Math.pow(1 - t, 3);
-      p.x = q.sx + (q.tx - q.sx) * e;
-      p.y = q.sy + (q.ty - q.sy) * e;
-      if (t >= 1) { p.qReturn = null; quizReturning.splice(i, 1); }
+      const t = Math.max(0, Math.min(1800, now - q.at));
+      const travel = t - t * t / 3600;
+      p.x = q.x + q.vx * travel;
+      p.y = q.y + q.vy * travel;
+      if (t >= 1800) {
+        p.qReturn = null;
+        p.vx = q.vx * 0.12; p.vy = q.vy * 0.12;
+        quizReturning.splice(i, 1);
+      }
     }
   }
   function updateQuizChain(dt, now) {
     gather = 0;
-    const size = W + 'x' + H;
-    if (size !== quizSize) {
-      releaseQuizStars();
-      quizAnchor = null;
-      quizSize = size;
-      quizExtra = [];
-      const count = Math.max(0, 220 - dust.length);
-      for (let i = 0; i < count; i++) {
-        quizExtra.push({ x: Math.random() * W, y: Math.random() * H,
-          r: 0.6 + Math.random() * 0.7, ph: Math.random() * Math.PI * 2 });
-      }
-    }
     if (!mouseSeen) {
-      releaseQuizStars(); quizAnchor = null;
-    } else if (!quizAnchor || Math.hypot(mouse.x - quizAnchor.x, mouse.y - quizAnchor.y) > 5) {
-      releaseQuizStars();
+      if (quizCaptured.length) releaseQuizStars();
+      quizAnchor = null; quizCaptureAt = 0;
+    } else if (!quizAnchor) {
       quizAnchor = { x: mouse.x, y: mouse.y };
       quizStillSince = now;
+      quizCaptureAt = 0;
+    } else if (Math.hypot(mouse.x - quizAnchor.x, mouse.y - quizAnchor.y) > 5) {
+      if (quizCaptured.length) {
+        if (!quizFollowAt) quizFollowAt = now;
+      } else {
+        quizAnchor = { x: mouse.x, y: mouse.y };
+        quizStillSince = now;
+        quizCaptureAt = 0;
+      }
+    }
+    if (quizFollowAt && quizCenter) {
+      const follow = 1 - Math.exp(-dt / 130);
+      quizCenter.x += (mouse.x - quizCenter.x) * follow;
+      quizCenter.y += (mouse.y - quizCenter.y) * follow;
+      if (now - quizFollowAt >= 700) {
+        releaseQuizStars();
+        quizAnchor = { x: mouse.x, y: mouse.y };
+        quizStillSince = now;
+      }
     }
     const range = Math.max(76, Math.min(145, Math.min(W, H) * 0.19));
     if (quizAnchor && !quizCaptureAt && now - quizStillSince >= 900) {
-      const near = [];
-      function consider(p, isChain) {
-        if (p.qReturn) return;
-        const d = Math.hypot(p.x - quizAnchor.x, p.y - quizAnchor.y);
-        if (d < range) near.push({ p, d, isChain });
-      }
-      chain.forEach(p => consider(p, true));
-      dust.forEach(p => consider(p, false));
-      quizExtra.forEach(p => consider(p, false));
-      near.sort((a, b) => a.d - b.d);
-      const selected = near.slice(0, 30);
-      const radius = range * 0.27;
-      selected.forEach(({ p, isChain }, i) => {
-        const z = 1 - 2 * (i + 0.5) / selected.length;
+      const linked = new Set();
+      for (const link of chainLinks) { linked.add(link.a); linked.add(link.b); }
+      const near = Array.from(linked).filter(p => !p.qReturn)
+        .map(p => ({ p, d: Math.hypot(p.x - quizAnchor.x, p.y - quizAnchor.y) }))
+        .filter(v => v.d < range).sort((a, b) => a.d - b.d).slice(0, 30);
+      quizCenter = { x: quizAnchor.x, y: quizAnchor.y };
+      near.forEach(({ p }, i) => {
+        const z = 1 - 2 * (i + 0.5) / near.length;
         const a = i * Math.PI * (3 - Math.sqrt(5));
-        const ring = Math.sqrt(1 - z * z);
-        p.qChain = isChain;
-        p.qHold = {
-          sx: p.x, sy: p.y, cx: quizAnchor.x, cy: quizAnchor.y,
-          tx: quizAnchor.x + Math.cos(a) * ring * radius,
-          ty: quizAnchor.y + Math.sin(a) * ring * radius * 0.88 + z * radius * 0.35
-        };
+        const r = Math.sqrt(1 - z * z) * range * 0.27;
+        p.qHold = { sx: p.x, sy: p.y, ox: Math.cos(a) * r,
+          oy: Math.sin(a) * r * 0.88 + z * range * 0.27 * 0.35 };
         quizCaptured.push(p);
-        if (!isChain) quizDust.push(p);
       });
       quizCaptureAt = now;
     }
     const duration = soft ? 7000 : 5000;
-    const t = quizCaptureAt ? Math.min(1, (now - quizCaptureAt) / duration) : 0;
-    const ease = t * t * (3 - 2 * t);
+    const t = quizCaptureAt ? Math.max(0, Math.min(1, (now - quizCaptureAt) / duration)) : 0;
+    const e = t * t * (3 - 2 * t);
     for (const p of quizCaptured) {
       const q = p.qHold;
-      // 先向指针靠拢，接近时再展开为球面。
-      p.x = q.sx + (q.cx - q.sx) * ease + (q.tx - q.cx) * ease * ease;
-      p.y = q.sy + (q.cy - q.sy) * ease + (q.ty - q.cy) * ease * ease;
+      p.x = q.sx + (quizCenter.x - q.sx) * e + q.ox * e * e;
+      p.y = q.sy + (quizCenter.y - q.sy) * e + q.oy * e * e;
     }
-    for (const p of quizExtra) {
-      if (p.qHold || p.qReturn) continue;
-      p.ph += dt * 0.0007;
-      p.x += Math.sin(p.ph) * dt * 0.001;
-      p.y -= dt * 0.002;
-      if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; }
-    }
-    // 远处星链继续原来的漂浮，避免全屏同时改变。
     for (const p of chain) {
       if (p.qHold || p.qReturn) continue;
       p.bx = 0; p.by = 0;
@@ -865,36 +857,14 @@ skipOrientationBtn.addEventListener('click', () => {
       if (p.y < -14) p.y = H + 14; if (p.y > H + 14) p.y = -14;
     }
     chainLinks.length = 0;
-    function link(a, b, limit) {
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < limit) chainLinks.push({ a, b, d, rel: 1 - d / limit });
-    }
     for (let i = 0; i < chain.length; i++) {
       for (let j = i + 1; j < chain.length; j++) {
-        if (!chain[i].qHold && !chain[j].qHold) link(chain[i], chain[j], 190);
+        const a = chain[i], b = chain[j];
+        const limit = a.qHold && b.qHold ? Math.max(32, range * 0.34) : 190;
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < limit) chainLinks.push({ a, b, d, rel: 1 - d / limit });
       }
     }
-    for (let i = 0; i < quizCaptured.length; i++) {
-      for (let j = i + 1; j < quizCaptured.length; j++) {
-        link(quizCaptured[i], quizCaptured[j], Math.max(32, range * 0.34));
-      }
-    }
-  }
-  function drawQuizDust() {
-    for (const p of quizExtra) {
-      if (p.qHold) continue;
-      ctx.globalAlpha = 0.18 + 0.09 * Math.sin(p.ph);
-      ctx.fillStyle = '#d5ecff';
-      ctx.fillRect(p.x, p.y, p.r, p.r);
-    }
-    for (const p of quizDust) {
-      const r = Math.max(2.5, p.r * 2);
-      ctx.globalAlpha = 0.85;
-      ctx.drawImage(sprites.chainViolet, p.x - r * 3, p.y - r * 3, r * 6, r * 6);
-      ctx.fillStyle = '#f1e5ff';
-      sparklePath(ctx, p.x, p.y, r, r * 0.2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
   }
 
   function updateChain(dt, now) {
@@ -1047,7 +1017,6 @@ skipOrientationBtn.addEventListener('click', () => {
 
     updateChain(dt, now);
     drawChain();
-    if (document.body.classList.contains('scene-quiz')) drawQuizDust();
 
     // 星尘
     for (let i = 0; i < dust.length; i++) {
