@@ -826,7 +826,7 @@ skipOrientationBtn.addEventListener('click', () => {
         const ring = Math.sqrt(1 - z * z);
         p.qChain = isChain;
         p.qHold = {
-          sx: p.x, sy: p.y,
+          sx: p.x, sy: p.y, cx: quizAnchor.x, cy: quizAnchor.y,
           tx: quizAnchor.x + Math.cos(a) * ring * radius,
           ty: quizAnchor.y + Math.sin(a) * ring * radius * 0.88 + z * radius * 0.35
         };
@@ -835,13 +835,14 @@ skipOrientationBtn.addEventListener('click', () => {
       });
       quizCaptureAt = now;
     }
-    const duration = soft ? 14000 : 10000;
+    const duration = soft ? 7000 : 5000;
     const t = quizCaptureAt ? Math.min(1, (now - quizCaptureAt) / duration) : 0;
     const ease = t * t * (3 - 2 * t);
     for (const p of quizCaptured) {
       const q = p.qHold;
-      p.x = q.sx + (q.tx - q.sx) * ease;
-      p.y = q.sy + (q.ty - q.sy) * ease;
+      // 先向指针靠拢，接近时再展开为球面。
+      p.x = q.sx + (q.cx - q.sx) * ease + (q.tx - q.cx) * ease * ease;
+      p.y = q.sy + (q.cy - q.sy) * ease + (q.ty - q.cy) * ease * ease;
     }
     for (const p of quizExtra) {
       if (p.qHold || p.qReturn) continue;
