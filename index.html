@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -230,7 +230,7 @@
   .result-title { font-size: 21px; font-weight: 400; letter-spacing: 0.14em; color: rgba(255,255,255,0.9); margin-bottom: 22px; text-shadow: 0 2px 22px rgba(0,0,0,0.6); }
   .result-desc { font-size: 15.5px; line-height: 1.95; letter-spacing: 0.02em; color: rgba(255,255,255,0.62); text-align: justify; text-align-last: center; margin-bottom: 10px; text-shadow: 0 2px 20px rgba(0,0,0,0.62); }
   /* 结果页各面板：统一加一层顶部柔光与更深投影 */
-  #result-layer .info-card, #result-layer .sin-panel, #result-layer .dim-panel, #result-layer .fame-panel, #result-layer .const-panel { background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.018) 58%, rgba(var(--accent-rgb), 0.03) 100%); border-color: rgba(255,255,255,0.1); box-shadow: 0 24px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.07); }
+  #result-layer .info-card, #result-layer .sin-panel, #result-layer .dim-panel, #result-layer .fame-panel { background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.018) 58%, rgba(var(--accent-rgb), 0.03) 100%); border-color: rgba(255,255,255,0.1); box-shadow: 0 24px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.07); }
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; text-align: left; }
   .info-card { padding: 22px 24px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); }
   .info-title { font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
@@ -254,8 +254,7 @@
     .sin-panel { grid-column: span 1; }
     .sin-grid { grid-template-columns: 1fr; gap: 14px; }
     .info-card, .sin-panel { padding: 20px; }
-    .dim-panel, .fame-panel, .const-panel { grid-column: span 1; }
-    #const-canvas { height: 250px; }
+    .dim-panel, .fame-panel { grid-column: span 1; }
   }
 
   /* ---------- 开始页信息标签 ---------- */
@@ -323,77 +322,10 @@
   .match-chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 6px 15px; border-radius: 999px; background: rgba(0,150,255,0.1); border: 1px solid rgba(77,195,255,0.28); color: rgba(255,255,255,0.88); font-size: 12px; letter-spacing: 0.08em; }
   .match-chip i { font-style: normal; font-size: 10.5px; color: rgba(255,255,255,0.4); }
 
-  /* ---------- 你的星座 ---------- */
-  .const-panel { display: none; margin-top: 18px; padding: 22px 24px 16px; border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); grid-column: span 2; text-align: center; }
-  .const-panel.show { display: block; }
-  #const-canvas { width: min(100%, 380px); height: 300px; display: block; margin: 4px auto 6px; }
-  .const-caption { font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.42); }
-  .const-caption b { color: rgba(255,205,120,0.9); font-weight: 500; }
-
   /* ---------- 成就标签 ---------- */
   .badge-row { margin-top: 24px; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .badge-label { font-size: 10.5px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3); }
   .badge-chip { padding: 6px 15px; border-radius: 999px; font-size: 12px; letter-spacing: 0.06em; color: #ffe9b0; background: rgba(255,205,110,0.1); border: 1px solid rgba(255,205,110,0.35); box-shadow: 0 0 18px rgba(255,190,80,0.12); }
-  .game-cta { border-color: rgba(255,205,110,0.38); color: #ffe9b0; background: rgba(255,205,110,0.07); }
-  .game-cta:hover { border-color: rgba(255,205,110,0.85); background: rgba(255,205,110,0.16); color: #fff; }
-
-  /* ---------- 小游戏：人格星座 ---------- */
-  #game-layer { position: fixed; inset: 0; z-index: 11; display: flex; flex-direction: column; padding: 22px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, visibility 0.45s ease; background: radial-gradient(circle at 50% 42%, rgba(12,44,96,0.6), rgba(2,5,12,0.97) 68%), rgba(2,5,12,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); touch-action: none; }
-  #game-layer.show { opacity: 1; visibility: visible; pointer-events: auto; }
-  .game-head { text-align: center; }
-  .game-title { font-size: 14px; letter-spacing: 0.42em; color: rgba(255,255,255,0.55); padding-left: 0.42em; }
-  .game-sub { margin-top: 8px; font-size: 12.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); }
-  .game-hud { display: flex; justify-content: center; gap: 40px; margin-top: 16px; }
-  .hud-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .hud-label { font-size: 9.5px; letter-spacing: 0.3em; color: rgba(255,255,255,0.26); padding-left: 0.3em; }
-  .hud-item b { font-size: 19px; font-weight: 300; letter-spacing: 0.04em; color: rgba(255,255,255,0.9); font-variant-numeric: tabular-nums; }
-  .game-record { margin-top: 8px; min-height: 15px; font-size: 12px; letter-spacing: 0.12em; color: rgba(255,255,255,0.32); }
-  .game-record.is-record { color: #ffd479; text-shadow: 0 0 16px rgba(255,190,80,0.55); }
-  .game-level { display: flex; align-items: center; justify-content: center; gap: 11px; margin-top: 13px; font-size: 11px; letter-spacing: 0.22em; color: rgba(255,255,255,0.42); }
-  .lv-dots { display: inline-flex; gap: 5px; }
-  .lv-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.14); transition: all 0.35s ease; }
-  .lv-dots i.on { background: #4dc3ff; box-shadow: 0 0 10px rgba(77,195,255,0.8); }
-  .lv-acc { margin-left: 4px; font-size: 10.5px; letter-spacing: 0.14em; color: rgba(255,255,255,0.3); }
-  .lv-acc b { font-weight: 400; color: rgba(150,255,205,0.85); font-variant-numeric: tabular-nums; }
-  .hp-wrap { width: min(280px, 56%); height: 3px; margin: 8px auto 0; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
-  .hp-wrap i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #4dc3ff, #a8ffd8); transition: width 0.3s ease, background 0.3s ease; }
-  .hp-wrap.low i { background: linear-gradient(90deg, #ff7a5c, #ffd479); }
-  .diff-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
-  .diff-btn { padding: 8px 17px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.5); font-family: inherit; font-size: 11.5px; letter-spacing: 0.12em; cursor: pointer; transition: all 0.25s ease; }
-  .diff-btn.on { background: rgba(77,195,255,0.16); border-color: rgba(77,195,255,0.7); color: #fff; box-shadow: 0 0 18px rgba(77,195,255,0.22); }
-  .diff-desc { margin-bottom: 18px; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.3); }
-  .game-level-flash { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; }
-  .game-level-flash.show { opacity: 1; }
-  .lv-num { font-size: 11.5px; letter-spacing: 0.44em; color: rgba(120,205,255,0.85); padding-left: 0.44em; }
-  .lv-name { margin-top: 12px; font-size: 30px; letter-spacing: 0.2em; color: #fff; text-shadow: 0 0 34px rgba(77,195,255,0.65); padding-left: 0.2em; }
-  .game-stage { position: relative; flex: 1; min-height: 0; margin-top: 4px; touch-action: none; }
-  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-  .game-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; text-align: center; transition: opacity 0.4s ease; }
-  .game-start.hide { opacity: 0; pointer-events: none; }
-  .game-start p { font-size: 13.5px; letter-spacing: 0.1em; color: rgba(255,255,255,0.45); margin-bottom: 22px; }
-  .game-start button, .game-result-actions button { padding: 13px 34px; border-radius: 999px; background: rgba(0,150,255,0.12); border: 1px solid rgba(77,195,255,0.45); color: #fff; font-family: inherit; font-size: 13px; letter-spacing: 0.22em; cursor: pointer; transition: all 0.3s ease; }
-  .game-start button:hover, .game-result-actions button:hover { background: rgba(0,150,255,0.26); border-color: rgba(77,195,255,0.85); transform: translateY(-2px); }
-  .game-result { position: absolute; left: 50%; bottom: 3%; width: min(520px, calc(100% - 6px)); padding: 22px 24px; border-radius: 20px; text-align: center; background: rgba(10,18,32,0.78); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 26px 70px rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transform: translate(-50%, 14px); transition: opacity 0.5s ease, transform 0.5s ease; }
-  .game-result.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
-  .game-badge { font-size: 10.5px; letter-spacing: 0.32em; color: rgba(255,205,120,0.8); padding-left: 0.32em; }
-  .game-grade { margin-top: 10px; font-size: 26px; letter-spacing: 0.12em; background: linear-gradient(120deg, #fff, #4dc3ff 60%, #c9a7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .game-stats { margin-top: 10px; font-size: 12.5px; letter-spacing: 0.06em; line-height: 1.75; color: rgba(255,255,255,0.45); }
-  .game-result-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .game-result-actions button { padding: 10px 24px; font-size: 12px; letter-spacing: 0.16em; }
-  .game-result-actions button.secondary { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.72); }
-  .game-close { position: absolute; top: 16px; right: 16px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.6); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; transition: all 0.3s ease; }
-  .game-close:hover { color: #fff; background: rgba(255,255,255,0.14); }
-
-  @media (max-width: 640px) {
-    #game-layer { padding: 16px; }
-    .game-hud { gap: 26px; }
-    .game-title { font-size: 12px; letter-spacing: 0.3em; padding-left: 0.3em; }
-    .game-sub { font-size: 11.5px; }
-    .game-result { padding: 18px; }
-    .game-grade { font-size: 22px; }
-    .game-stats { font-size: 11.5px; }
-    .lv-name { font-size: 24px; }
-  }
 
   /* ---------- 彩带 / Toast ---------- */
   #confetti-canvas { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: block; }
@@ -531,7 +463,6 @@
       <span class="rb-title" id="rb-title"></span>
       <div class="rb-actions">
         <button class="rb-btn" id="rb-video" type="button">重看视频</button>
-        <button class="rb-btn" id="rb-game" type="button">小游戏</button>
       </div>
     </div>
     <div class="result-inner">
@@ -564,17 +495,11 @@
           <div class="fame-grid" id="fame-grid"></div>
           <div class="fame-match" id="fame-match"></div>
         </div>
-        <div class="const-panel" id="const-panel">
-          <div class="sin-title">Your Constellation · 你的星座</div>
-          <canvas id="const-canvas"></canvas>
-          <div class="const-caption" id="const-caption"></div>
-        </div>
       </div>
       <div class="badge-row" id="badge-row"></div>
       <div class="result-actions">
         <button class="restart-btn" id="share-btn" type="button">保 存 结 果 卡 片</button>
         <button class="ghost-btn" id="copy-btn" type="button">复制文案</button>
-        <button class="ghost-btn game-cta" id="game-btn" type="button">✦ 玩个小游戏</button>
         <button class="ghost-btn" id="rewatch-btn" type="button">重看类型视频</button>
         <button class="ghost-btn" id="restart-btn" type="button">再测一次</button>
       </div>
@@ -584,52 +509,6 @@
   <canvas id="confetti-canvas"></canvas>
   <div id="toast"></div>
 
-  <section id="game-layer">
-    <button class="game-close" id="game-close" type="button" aria-label="关闭">×</button>
-    <div class="game-head">
-      <div class="game-title">STARLIGHT · 人格星座</div>
-      <div class="game-sub">点击与连续滑动交替出现，把整座星座连起来</div>
-    </div>
-    <div class="game-hud">
-      <div class="hud-item"><span class="hud-label">SCORE</span><b id="hud-score">0</b></div>
-      <div class="hud-item"><span class="hud-label">BEST</span><b id="hud-best">0</b></div>
-      <div class="hud-item"><span class="hud-label">COMBO</span><b id="hud-combo">0</b></div>
-      <div class="hud-item"><span class="hud-label">STARS</span><b id="hud-progress">0 / 12</b></div>
-    </div>
-    <div class="game-level">
-      <span class="lv-dots" id="lv-dots"><i></i><i></i><i></i></span>
-      <span id="game-level-text">第一关 · 初醒</span>
-      <span class="lv-acc">ACC <b id="hud-acc">100%</b></span>
-    </div>
-    <div class="hp-wrap" id="hp-wrap"><i id="hp-fill"></i></div>
-    <div class="game-stage">
-      <canvas id="game-canvas"></canvas>
-      <div class="game-level-flash" id="game-level-flash">
-        <span class="lv-num" id="lv-flash-num">LEVEL 1</span>
-        <span class="lv-name" id="lv-flash-name">初醒</span>
-      </div>
-      <div class="game-start" id="game-start">
-        <div class="diff-row" id="diff-row">
-          <button class="diff-btn" data-diff="easy" type="button">轻 松</button>
-          <button class="diff-btn" data-diff="normal" type="button">标 准</button>
-          <button class="diff-btn" data-diff="master" type="button">大 师</button>
-        </div>
-        <div class="diff-desc" id="diff-desc">标准判定 · 允许 8 次失误</div>
-        <p>三关 · 猎户座 / 北斗七星 / 仙后座 · 共 33 颗星</p>
-        <button id="game-start-btn" type="button">开 始 追 光</button>
-      </div>
-      <div class="game-result" id="game-result">
-        <div class="game-badge">成就解锁</div>
-        <div class="game-grade" id="game-grade"></div>
-        <div class="game-stats" id="game-stats"></div>
-        <div class="game-record" id="game-record"></div>
-        <div class="game-result-actions">
-          <button id="game-again-btn" type="button">再来一次</button>
-          <button id="game-keep-btn" class="secondary" type="button">收下这颗星</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
 <script>
 /* ================================================================
@@ -1392,6 +1271,30 @@ checkSavedProgress();
 /* ---------------------------------------------------------------
    四、交互增强：音效、Toast、图片预加载、历史成绩
    --------------------------------------------------------------- */
+/* 通用工具：哈希种子 / 确定性随机数 / 四芒星路径（背景星链与开始星盘共用） */
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function sparklePath(ctx, x, y, r, w) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x + w, y - w, x + r, y);
+  ctx.quadraticCurveTo(x + w, y + w, x, y + r);
+  ctx.quadraticCurveTo(x - w, y + w, x - r, y);
+  ctx.quadraticCurveTo(x - w, y - w, x, y - r);
+  ctx.closePath();
+}
+
 let audioCtx = null;
 function ensureAudioCtx() {
   if (!audioCtx) {
@@ -1420,167 +1323,6 @@ function playTone(freqStart, freqEnd, duration, volume, dest) {
   osc.start(t); osc.stop(t + duration + 0.03);
 }
 
-/* ================= 三关专属 BGM（实时合成，可被 music/levelN.mp3 覆盖） ================= */
-const STAGE_MUSIC = [
-  { bpm: 74,  root: 220,    scale: [0, 3, 5, 7, 10], kick: [0, 6, 8, 14], hat: [2, 6, 10, 14], bass: [0, 8], arp: [1, 3, 5, 7, 9, 11, 13, 15], tone: 0.05, pad: true },
-  { bpm: 92,  root: 146.83, scale: [0, 2, 3, 7, 10], kick: [0, 6, 8, 14], hat: [2, 4, 6, 10, 12, 14], bass: [0, 6, 8], arp: [1, 3, 5, 7, 9, 11, 13, 15], tone: 0.045, pad: true },
-  { bpm: 116, root: 185,    scale: [0, 3, 5, 6, 10], kick: [0, 4, 8, 12], hat: [1, 3, 5, 7, 9, 11, 13, 15], bass: [0, 3, 6, 8, 11, 14], arp: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], tone: 0.04, pad: false }
-];
-let stageMusic = { playing: false, timer: 0, nextStep: 0, stepDur: 0, ctx: null, gain: null, cfg: null, startAt: 0, track: null };
-
-function musicTone(freq, at, dur, vol, type, dest) {
-  const ac = stageMusic.ctx;
-  if (!ac) return;
-  const osc = ac.createOscillator(), g = ac.createGain();
-  osc.type = type || 'triangle';
-  osc.frequency.setValueAtTime(freq, at);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.linearRampToValueAtTime(vol, at + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  osc.connect(g); g.connect(dest);
-  osc.start(at); osc.stop(at + dur + 0.03);
-}
-
-function musicKick(at, dest) {
-  const ac = stageMusic.ctx;
-  if (!ac) return;
-  const osc = ac.createOscillator(), g = ac.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(145, at);
-  osc.frequency.exponentialRampToValueAtTime(46, at + 0.13);
-  g.gain.setValueAtTime(0.42, at);
-  g.gain.exponentialRampToValueAtTime(0.001, at + 0.2);
-  osc.connect(g); g.connect(dest);
-  osc.start(at); osc.stop(at + 0.22);
-}
-
-function musicHat(at, dest, vol) {
-  const ac = stageMusic.ctx;
-  if (!ac) return;
-  const osc = ac.createOscillator(), g = ac.createGain();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(7600, at);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.linearRampToValueAtTime(vol || 0.03, at + 0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.045);
-  osc.connect(g); g.connect(dest);
-  osc.start(at); osc.stop(at + 0.06);
-}
-
-function scheduleMusicStep(stepIdx, at) {
-  const cfg = stageMusic.cfg, dest = stageMusic.gain;
-  if (!cfg || !dest) return;
-  const step = ((stepIdx % 16) + 16) % 16;
-  if (cfg.kick.indexOf(step) >= 0) musicKick(at, dest);
-  if (cfg.hat.indexOf(step) >= 0) musicHat(at, dest, step % 4 === 0 ? 0.05 : 0.026);
-  if (cfg.bass.indexOf(step) >= 0) {
-    const semi = cfg.scale[((step / 2) | 0) % cfg.scale.length] - 12;
-    musicTone(cfg.root * Math.pow(2, semi / 12), at, 0.52, 0.07, 'sine', dest);
-  }
-  if (cfg.arp.indexOf(step) >= 0) {
-    const semi = cfg.scale[step % cfg.scale.length] + 12;
-    musicTone(cfg.root * Math.pow(2, semi / 12), at, 0.24, cfg.tone, 'triangle', dest);
-  }
-  if (cfg.pad && step === 0) {
-    musicTone(cfg.root / 2, at, 2.3, 0.026, 'sine', dest);
-    musicTone(cfg.root * 0.75, at, 2.3, 0.016, 'sine', dest);
-  }
-}
-
-function stopStageMusic(fade) {
-  const f = fade || 0.3;
-  if (!stageMusic.playing && !stageMusic.track) return;
-  stageMusic.playing = false;
-  clearTimeout(stageMusic.timer);
-  const ac = stageMusic.ctx;
-  if (ac && stageMusic.gain) {
-    const g = stageMusic.gain;
-    try {
-      g.gain.cancelScheduledValues(ac.currentTime);
-      g.gain.setValueAtTime(0.0001, ac.currentTime);
-      g.gain.linearRampToValueAtTime(0.0001, ac.currentTime + f);
-    } catch (e) {}
-    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, f * 1000 + 150);
-  }
-  if (stageMusic.track) {
-    const tr = stageMusic.track;
-    const iv = setInterval(() => {
-      tr.volume = Math.max(0, tr.volume - 0.06);
-      if (tr.volume <= 0.01) { clearInterval(iv); try { tr.pause(); } catch (e) {} }
-    }, 40);
-  }
-  stageMusic.gain = null;
-  stageMusic.track = null;
-}
-
-function startStageMusic(lv) {
-  stopStageMusic(0.15);
-  const ac = ensureAudioCtx();
-  if (!ac) return;
-  const cfg = STAGE_MUSIC[lv] || STAGE_MUSIC[0];
-  const gain = ac.createGain();
-  gain.gain.setValueAtTime(0.0001, ac.currentTime);
-  gain.gain.linearRampToValueAtTime(0.5, ac.currentTime + 0.5);
-  gain.connect(ac.destination);
-  const stepDur = (60 / cfg.bpm) / 4;
-  const startAt = ac.currentTime + 0.1;
-  stageMusic = { playing: true, timer: 0, nextStep: startAt, stepDur: stepDur, ctx: ac, gain: gain, cfg: cfg, startAt: startAt, track: null };
-  const tick = () => {
-    if (!stageMusic.playing) return;
-    const t = ac.currentTime;
-    let guard = 0;
-    while (stageMusic.nextStep < t + 0.14 && guard < 24) {
-      const idx = Math.round((stageMusic.nextStep - stageMusic.startAt) / stageMusic.stepDur);
-      scheduleMusicStep(idx, stageMusic.nextStep);
-      stageMusic.nextStep += stageMusic.stepDur;
-      guard++;
-    }
-    stageMusic.timer = setTimeout(tick, 30);
-  };
-  tick();
-  tryStageTrack(lv);
-}
-
-/* 如果用户把 music/level1.mp3（或 2、3）放进目录，就用它替换合成音乐 */
-function tryStageTrack(lv) {
-  let a;
-  try { a = new Audio(); } catch (e) { return; }
-  a.loop = true;
-  a.volume = 0;
-  a.preload = 'auto';
-  a.src = 'music/level' + (lv + 1) + '.mp3';
-  a.addEventListener('canplaythrough', () => {
-    if (!stageMusic.playing) return;
-    if (stageMusic.gain) {
-      try {
-        stageMusic.gain.gain.cancelScheduledValues(stageMusic.ctx.currentTime);
-        stageMusic.gain.gain.linearRampToValueAtTime(0.0001, stageMusic.ctx.currentTime + 0.4);
-      } catch (e) {}
-    }
-    stageMusic.track = a;
-    a.play().then(() => {
-      let v = 0;
-      const iv = setInterval(() => {
-        v = Math.min(0.55, v + 0.06);
-        a.volume = v;
-        if (v >= 0.55) clearInterval(iv);
-      }, 45);
-    }).catch(() => { stageMusic.track = null; a.volume = 0; });
-  }, { once: true });
-  a.addEventListener('error', () => { a = null; }, { once: true });
-  try { a.load(); } catch (e) {}
-}
-
-/* 下一次激活落在 2 拍网格上，让点击自动踩在节拍里 */
-function beatWaitMs() {
-  const sm = stageMusic;
-  if (!sm.playing || !sm.ctx) return 150;
-  const grid = sm.stepDur * 8;
-  const nowT = sm.ctx.currentTime;
-  let target = sm.startAt + Math.ceil((nowT - sm.startAt) / grid) * grid;
-  if (target - nowT < 0.18) target += grid;
-  return Math.max(110, Math.min(1900, (target - nowT) * 1000));
-}
 
 
 let toastTimer = null;
@@ -2023,6 +1765,7 @@ function finishQuiz() {
   setTimeout(() => { quizLayer.classList.remove('active'); }, 520);
 }
 
+let lastRevealSrc = '';
 function startReveal(type) {
   const paths = typeMedia(type);
   finished = false; videoStarted = false; revealActive = true; revealPlayRequested = false; triedFallbackVideo = false;
@@ -2043,11 +1786,19 @@ function startReveal(type) {
   videoFadingOut = false;
   video.classList.remove('show');
   video.pause();
-  video.currentTime = 0;
   video.poster = paths.poster;
   openCurtain();
 
   const src = paths.intro;
+  // 同类型重复测：video 已被浏览器缓存，无需重新 load，直接 seek 到 0 起播即可
+  if (lastRevealSrc === src && video.readyState >= 2) {
+    try { video.currentTime = 0; } catch (e) {}
+    revealStartedAt = Date.now();
+    armStallWatch();
+    return;
+  }
+  lastRevealSrc = src;
+  video.currentTime = 0;
   video.src = src;
   video.load();
 
@@ -2069,7 +1820,9 @@ function armStallWatch() {
   }, 20000);
 }
 
-video.addEventListener('canplay', () => {
+/* 起播时机：canplaythrough 表示已缓冲到能一口气播完的程度，避免播到一半再卡。
+   若 2.5s 内 canplaythrough 还没来，退化为 canplay 起播（慢网络也不卡死）。 */
+function tryStartRevealPlay() {
   if (!revealActive || finished || revealPlayRequested) return;
   revealPlayRequested = true;
   video.classList.add('show');
@@ -2093,6 +1846,12 @@ video.addEventListener('canplay', () => {
       setTimeout(() => videoSoundHint.classList.remove('show'), 6000);
     });
   }
+}
+video.addEventListener('canplaythrough', tryStartRevealPlay);
+video.addEventListener('canplay', () => {
+  /* 兜底：若 canplaythrough 迟迟不来（慢网），canplay 后 1.8s 还没起播就直接起 */
+  if (!revealActive || revealPlayRequested) return;
+  setTimeout(() => { if (!revealPlayRequested && revealActive && !finished) tryStartRevealPlay(); }, 1800);
 });
 
 video.addEventListener('playing', () => {
@@ -2176,26 +1935,24 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && revealActive && !finished) skipVideo();
 });
 
-/* 结果页环境：优先无文字循环版影片，否则使用海报帧 */
+/* 结果页环境：优先无文字循环版影片，否则使用海报帧。
+   不再 fetch HEAD 探测（省一次网络往返），直接挂 src，浏览器 404 时自动保持海报。 */
 function startResultAmbient() {
   const paths = typeMedia(currentType);
   if (resultAmbient.getAttribute('src') !== paths.poster) resultAmbient.src = paths.poster;
   resultAmbient.classList.add('show');
   resultAmbientVideo.classList.remove('show');
   try { resultAmbientVideo.pause(); } catch (e) {}
-  resultAmbientVideo.removeAttribute('src');
-  const probe = paths.loop;
-  fetch(probe, { method: 'HEAD' }).then(res => {
-    if (!res.ok || !finished) return;
-    resultAmbientVideo.src = probe;
-    resultAmbientVideo.load();
-    resultAmbientVideo.addEventListener('canplay', function once() {
-      resultAmbientVideo.removeEventListener('canplay', once);
-      resultAmbientVideo.classList.add('show');
-      const p = resultAmbientVideo.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    });
-  }).catch(() => {});
+  // 直接挂循环片 src，能播就淡入，404/无权限时静默保持海报
+  resultAmbientVideo.src = paths.loop;
+  resultAmbientVideo.load();
+  resultAmbientVideo.addEventListener('canplay', function once() {
+    resultAmbientVideo.removeEventListener('canplay', once);
+    if (!finished) return;
+    resultAmbientVideo.classList.add('show');
+    const p = resultAmbientVideo.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  });
 }
 function stopResultLoop() {
   resultAmbientVideo.classList.remove('show');
@@ -2520,11 +2277,6 @@ document.getElementById('rb-video').addEventListener('click', () => {
   const b = document.getElementById('rewatch-btn');
   if (b) b.click();
 });
-document.getElementById('rb-game').addEventListener('click', () => {
-  const b = document.getElementById('game-btn');
-  if (b) b.click();
-});
-
 function renderDims(dims, identity) {
   const rows = dims.map(d => {
     const leftWin = d.lp >= 50;
@@ -2797,35 +2549,6 @@ function wrapCanvasText(g, text, x, y, maxWidth, lineHeight, maxLines) {
   shown.forEach((l, i) => g.fillText(l, x, y + i * lineHeight));
 }
 
-function drawConstellationWatermark(g, W) {
-  if (!currentGame) return;
-  const stars = currentGame.stars;
-  const box = 700, cx = W / 2, cy = 380;
-  const pos = p => ({ x: cx + (p.x - 0.5) * box, y: cy + (p.y - 0.5) * box });
-  g.save();
-  g.globalAlpha = 0.13;
-  g.lineWidth = 1.6;
-  g.strokeStyle = '#7ccfff';
-  for (let i = 0; i < stars.length - 1; i++) {
-    const a = stars[i], b = stars[i + 1];
-    if (a.state === 'pending' || b.state === 'pending') continue;
-    const pa = pos(a), pb = pos(b);
-    g.beginPath();
-    g.moveTo(pa.x, pa.y);
-    g.lineTo(pb.x, pb.y);
-    g.stroke();
-  }
-  stars.forEach(s => {
-    if (s.state === 'pending') return;
-    const p = pos(s);
-    g.beginPath();
-    g.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
-    g.fillStyle = s.lucky ? '#ffd479' : '#bfe8ff';
-    g.fill();
-  });
-  g.restore();
-}
-
 function buildShareCard() {
   const info = MBTI_TYPES[currentType] || {};
   const full = `${currentType}-${currentSubtype}`;
@@ -2854,9 +2577,6 @@ function buildShareCard() {
     g.fillStyle = `rgba(180,225,255,${(0.06 + Math.random() * 0.3).toFixed(2)})`;
     g.fill();
   }
-
-  // 星座水印
-  if (currentGame) drawConstellationWatermark(g, W);
 
   // 内边框
   g.strokeStyle = 'rgba(255,255,255,0.10)';
@@ -2923,11 +2643,6 @@ function buildShareCard() {
 
   // 页脚
   g.textAlign = 'center';
-  if (currentGame) {
-    g.fillStyle = 'rgba(255,205,120,0.8)';
-    g.font = '500 26px -apple-system, "PingFang SC", sans-serif';
-    g.fillText(`${currentGame.badge} · ${currentGame.score} 分`, W / 2, 1322);
-  }
   g.fillStyle = 'rgba(255,255,255,0.3)';
   g.font = '26px -apple-system, "PingFang SC", sans-serif';
   g.fillText('28 道情境题 · 四维偏好 · 七宗罪指数', W / 2, 1370);
@@ -2994,1181 +2709,6 @@ rewatchBtn.addEventListener('click', () => {
   setTimeout(() => startReveal(currentType), 380);
 });
 
-/* ---------------------------------------------------------------
-   九、小游戏：人格星座
-   --------------------------------------------------------------- */
-const BADGE_KEY = 'mbti_badges_v1';
-const BEST_KEY = 'mbti_star_best_v1';
-const DIFF_KEY = 'mbti_star_diff_v1';
-const DIM_LETTER_INDEX = [1, 3, 5, 7];
-
-// 三档难度：判定窗口（占星点存活时间的比例）、星点漂移、容错次数、分数系数
-const DIFFS = {
-  easy:   { label: '轻松', life: 1.35, perfect: 0.56, great: 0.84, drift: 0.45, hp: 12, score: 0.85, desc: '星点停留久 · 允许 12 次失误' },
-  normal: { label: '标准', life: 1.0,  perfect: 0.45, great: 0.75, drift: 1.0,  hp: 8,  score: 1.0,  desc: '标准节奏 · 允许 8 次失误' },
-  master: { label: '大师', life: 0.8,  perfect: 0.34, great: 0.64, drift: 1.5,  hp: 5,  score: 1.25, desc: '节奏更快 · 允许 5 次失误' }
-};
-let gDiff = 'normal';
-try { const savedDiff = localStorage.getItem(DIFF_KEY); if (savedDiff && DIFFS[savedDiff]) gDiff = savedDiff; } catch (e) {}
-function diff() { return DIFFS[gDiff]; }
-function bestKey() { return BEST_KEY + '_' + gDiff; }
-
-// 三关分别对应三个可辨识的真实星座：猎户座 / 北斗七星 / 仙后座
-// 坐标归一化，按数组顺序连线；游戏里沿这条路径逐段滑动
-const CONSTELLATIONS = {
-  orion: { name: '猎户座', stars: [
-    [0.485, 0.115], [0.300, 0.205], [0.690, 0.245],
-    [0.625, 0.480], [0.545, 0.455], [0.465, 0.430],
-    [0.365, 0.815], [0.520, 0.575], [0.552, 0.675], [0.585, 0.775],
-    [0.755, 0.760]
-  ] },
-  dipper: { name: '北斗七星', stars: [
-    [0.135, 0.545], [0.235, 0.655], [0.335, 0.715], [0.445, 0.665],
-    [0.475, 0.520], [0.615, 0.475], [0.725, 0.560],
-    [0.845, 0.470], [0.700, 0.345], [0.470, 0.340], [0.315, 0.395]
-  ] },
-  cassiopeia: { name: '仙后座', stars: [
-    [0.105, 0.330], [0.255, 0.635], [0.415, 0.320], [0.565, 0.650],
-    [0.715, 0.330], [0.855, 0.590], [0.775, 0.775], [0.615, 0.835],
-    [0.445, 0.815], [0.275, 0.800], [0.155, 0.610]
-  ] }
-};
-
-// 三关：配色、漂移、节奏逐关升级
-const LEVELS = [
-  { name: '第一关 · 猎户', tag: '猎户座', shape: 'orion', drift: 0, bpm: 74, lifeBase: 3000, lifeStep: 110,
-    bg: ['#040a16', '#0a1830'], line: [120, 205, 255], glow: [77, 195, 255], star: [225, 245, 255] },
-  { name: '第二关 · 北斗', tag: '北斗七星', shape: 'dipper', drift: 7, bpm: 92, lifeBase: 2400, lifeStep: 100,
-    bg: ['#0d0518', '#1a0a2e'], line: [190, 140, 255], glow: [180, 120, 255], star: [228, 214, 255] },
-  { name: '第三关 · 仙后', tag: '仙后座', shape: 'cassiopeia', drift: 12, bpm: 116, lifeBase: 1900, lifeStep: 85,
-    bg: ['#03110d', '#05241c'], line: [90, 255, 210], glow: [60, 240, 200], star: [200, 255, 240] }
-];
-const TOTAL_STARS = LEVELS.reduce((sum, l) => sum + CONSTELLATIONS[l.shape].stars.length, 0);
-const rgbaOf = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-
-/* 四芒星路径：四个尖角，内侧用二次曲线收腰 */
-function sparklePath(ctx, x, y, r, w) {
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x + w, y - w, x + r, y);
-  ctx.quadraticCurveTo(x + w, y + w, x, y + r);
-  ctx.quadraticCurveTo(x - w, y + w, x - r, y);
-  ctx.quadraticCurveTo(x - w, y - w, x, y - r);
-  ctx.closePath();
-}
-
-const gameLayer = document.getElementById('game-layer');
-const gameBtn = document.getElementById('game-btn');
-const gameCanvas = document.getElementById('game-canvas');
-const gctx = gameCanvas.getContext('2d');
-const gameStart = document.getElementById('game-start');
-const gameStartBtn = document.getElementById('game-start-btn');
-const gameResultEl = document.getElementById('game-result');
-const gameGrade = document.getElementById('game-grade');
-const gameStats = document.getElementById('game-stats');
-const gameAgainBtn = document.getElementById('game-again-btn');
-const gameKeepBtn = document.getElementById('game-keep-btn');
-const gameCloseBtn = document.getElementById('game-close');
-const hudScore = document.getElementById('hud-score');
-const hudCombo = document.getElementById('hud-combo');
-const hudProgress = document.getElementById('hud-progress');
-const hudBest = document.getElementById('hud-best');
-const gameRecord = document.getElementById('game-record');
-const constPanel = document.getElementById('const-panel');
-const constCanvas = document.getElementById('const-canvas');
-const constCaption = document.getElementById('const-caption');
-const gameLevelText = document.getElementById('game-level-text');
-const lvDots = document.getElementById('lv-dots');
-const gameLevelFlash = document.getElementById('game-level-flash');
-const lvFlashNum = document.getElementById('lv-flash-num');
-const lvFlashName = document.getElementById('lv-flash-name');
-const hudAcc = document.getElementById('hud-acc');
-const hpWrap = document.getElementById('hp-wrap');
-const hpFill = document.getElementById('hp-fill');
-const diffRow = document.getElementById('diff-row');
-const diffDesc = document.getElementById('diff-desc');
-const gameBadgeEl = document.querySelector('#game-result .game-badge');
-
-let gStars = [], gBgStars = [], gBrightStars = [], gRipples = [];
-let gBursts = [], gFloats = [], currentGame = null;
-let gW = 0, gH = 0, gActive = -1, gScore = 0, gCombo = 0, gBestCombo = 0, gHits = 0, gPerfect = 0;
-let gGreat = 0, gGood = 0, gMiss = 0, gHp = 0, gHpMax = 0, gAccSum = 0, gAttempts = 0, gOverByHp = false;
-let gRunning = false, gComplete = false, gLoopRunning = false, gRaf = 0, gRunId = 0;
-let gActivatedAt = 0, gStartedAt = 0, gEndedAt = 0, gCompleteAt = 0, gShift = 0;
-let gScale = 1, gTargetScale = 1, gTargetShift = 0, gLevel = 0, gFlashTimer = 0;
-let gLevelBase = 0, gTheme = LEVELS[0], gBgGrad = null;
-let gSlide = null;          // 当前滑动：{ progress, pointer }
-
-/* 成就标签：localStorage 持久化 */
-function readBadges() {
-  try {
-    const list = JSON.parse(localStorage.getItem(BADGE_KEY) || '[]');
-    return Array.isArray(list) ? list : [];
-  } catch (e) { return []; }
-}
-function renderBadges() {
-  const list = readBadges();
-  if (!list.length) { badgeRow.style.display = 'none'; badgeRow.innerHTML = ''; return; }
-  badgeRow.style.display = 'flex';
-  badgeRow.innerHTML = `<span class="badge-label">已解锁成就</span>` + list.map(n => `<span class="badge-chip">${n}</span>`).join('');
-}
-function unlockBadge(name) {
-  const list = readBadges();
-  if (list.indexOf(name) === -1) {
-    list.unshift(name);
-    localStorage.setItem(BADGE_KEY, JSON.stringify(list.slice(0, 6)));
-  }
-  renderBadges();
-}
-renderBadges();
-
-/* 最高分（按难度分别记录） */
-function readBest() {
-  const v = Number(localStorage.getItem(bestKey()) || 0);
-  return isNaN(v) ? 0 : v;
-}
-function renderBest() { hudBest.textContent = readBest(); }
-renderBest();
-
-/* 星座生成：同一类型每次都是同一座星座 */
-function hashSeed(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-}
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-/* 取某一关的星座模板，整体做轻微旋转 / 镜像，让每次不完全一样 */
-function buildShape(name) {
-  const shape = CONSTELLATIONS[name] || CONSTELLATIONS.orion;
-  const rnd = mulberry32(hashSeed((currentType || 'MBTI') + ':' + name));
-  const rot = (rnd() - 0.5) * 0.16;
-  const mirror = rnd() < 0.5 ? -1 : 1;
-  const cos = Math.cos(rot), sin = Math.sin(rot);
-  return shape.stars.map(function (pt) {
-    const x = (pt[0] - 0.5) * mirror;
-    const y = pt[1] - 0.5;
-    return { x: x * cos - y * sin + 0.5, y: x * sin + y * cos + 0.5 };
-  });
-}
-
-function makeBgStars() {
-  const colors = ['#bfe6ff', '#ffffff', '#cfc0ff', '#9fe8ff'];
-  const arr = [];
-  for (let i = 0; i < 150; i++) {
-    arr.push({
-      x: Math.random(), y: Math.random(),
-      r: 0.4 + Math.random() * 1.5,
-      ph: Math.random() * Math.PI * 2,
-      c: colors[Math.floor(Math.random() * colors.length)]
-    });
-  }
-  return arr;
-}
-
-/* 小游戏背景亮星：10 颗起步，每命中一颗 +2 颗 */
-function syncGameBright() {
-  const target = 10 + gHits * 2;
-  while (gBrightStars.length < target) {
-    gBrightStars.push({
-      x: Math.random(), y: Math.random(),
-      r: 0.6 + Math.random() * 1.4,
-      ph: Math.random() * Math.PI * 2,
-      warm: Math.random() < 0.3
-    });
-  }
-  if (gBrightStars.length > target) gBrightStars.length = target;
-}
-
-function gameResize() {
-  const stage = gameCanvas.parentElement;
-  const w = stage.clientWidth || 1;
-  const h = stage.clientHeight || 1;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  gameCanvas.width = Math.round(w * dpr);
-  gameCanvas.height = Math.round(h * dpr);
-  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  gW = w; gH = h;
-  gBgGrad = null;
-}
-function gameBox() { return Math.min(gW, gH) * 0.92; }
-// 后两关的星星会缓慢漂移
-function starOffset(i, now) {
-  const amp = (gTheme.drift || 0) * diff().drift;
-  if (!amp) return { x: 0, y: 0 };
-  return { x: Math.sin(now * 0.0016 + i) * amp, y: Math.cos(now * 0.0011 + i * 1.7) * amp };
-}
-function starPos(p, i, now) {
-  const box = gameBox() * gScale;
-  const off = (typeof i === 'number') ? starOffset(i, now || performance.now()) : { x: 0, y: 0 };
-  const spread = box * 1.26;
-  const spreadX = spread * (gW > gH ? 1.16 : 1);
-  return { x: gW / 2 + (p.x - 0.5) * spreadX + off.x, y: gH / 2 + (p.y - 0.5) * spread + gShift + off.y };
-}
-function starRadius() { return Math.max(9, Math.min(16, gameBox() * 0.026)); }
-
-function accuracy() { return gAttempts ? gAccSum / gAttempts : 1; }
-function updateHud() {
-  hudScore.textContent = gScore;
-  hudCombo.textContent = gCombo;
-  const passed = gStars.filter(s => s.state === 'done' || s.state === 'missed').length;
-  hudProgress.textContent = (gLevelBase + passed) + ' / ' + TOTAL_STARS;
-  hudAcc.textContent = (accuracy() * 100).toFixed(1) + '%';
-}
-function updateHp() {
-  const pct = gHpMax ? Math.max(0, gHp) / gHpMax * 100 : 100;
-  hpFill.style.width = pct + '%';
-  hpWrap.classList.toggle('low', pct <= 34);
-}
-
-/* 切到某一关：套用该关星座模板、配色与节奏 */
-function setupLevel(lv) {
-  gLevel = lv;
-  gTheme = LEVELS[lv];
-  gStars = buildShape(gTheme.shape).map((p, i) => {
-    const lucky = i > 0 && i % 3 === 2;   // 每三颗里的「命运之星」
-    const beatMs = 60000 / gTheme.bpm;
-    const base = beatMs * 3;
-    return { x: p.x, y: p.y, state: 'pending', lucky: lucky, level: lv, life: base * (lucky ? 0.82 : 1) * diff().life };
-  });
-  gLevelBase = 0;
-  for (let i = 0; i < lv; i++) gLevelBase += CONSTELLATIONS[LEVELS[i].shape].stars.length;
-  assignModes(lv);
-  startStageMusic(lv);
-  gActive = -1;
-  gSlide = null;
-  gScale = 1; gTargetScale = 1; gShift = 0; gTargetShift = 0;
-  gBgGrad = null;
-  updateHud();
-}
-
-/* 为每颗星分配交互方式：点击（tap）或连续滑动（slide 2~4 颗） */
-function assignModes(lv) {
-  const n = gStars.length;
-  const rnd = mulberry32(hashSeed((currentType || 'MBTI') + ':mode:' + lv));
-  let i = 0;
-  while (i < n) {
-    const remaining = n - i;
-    let len = 1;
-    if (i > 0 && remaining >= 2 && rnd() < 0.62) {
-      len = Math.min(2 + Math.floor(rnd() * 3), remaining, 4);
-    }
-    for (let k = 0; k < len; k++) {
-      const s = gStars[i + k];
-      s.mode = len > 1 ? 'slide' : 'tap';
-      s.chainStart = i;
-      s.chainLen = len;
-    }
-    i += len;
-  }
-}
-
-/* 当前星所在的链（环形取下一颗，最后一颗接回起点） */
-function chainIndexes(start) {
-  const s = gStars[start];
-  const len = s && s.mode === 'slide' ? s.chainLen : 1;
-  const arr = [];
-  for (let k = 0; k < len && k < gStars.length; k++) arr.push((start + k) % gStars.length);
-  return arr;
-}
-
-/* 存在时间比例 → 判定：30%~70% 金色完美，10%~30% 与 70%~90% 优秀，其余普通 */
-function judgeByRatio(ratio) {
-  if (ratio >= 0.30 && ratio <= 0.70) return '完美';
-  if ((ratio >= 0.10 && ratio < 0.30) || (ratio > 0.70 && ratio <= 0.90)) return '优秀';
-  return '普通';
-}
-
-function updateLevelHud() {
-  gameLevelText.textContent = LEVELS[gLevel] ? (LEVELS[gLevel].name + ' · ' + LEVELS[gLevel].bpm + ' BPM') : '';
-  const dots = lvDots.querySelectorAll('i');
-  for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i <= gLevel);
-}
-
-function showLevelFlash(lv) {
-  lvFlashNum.textContent = 'LEVEL ' + (lv + 1);
-  lvFlashName.textContent = (LEVELS[lv] || {}).tag || '';
-  gameLevelFlash.classList.add('show');
-  clearTimeout(gFlashTimer);
-  gFlashTimer = setTimeout(() => gameLevelFlash.classList.remove('show'), 1050);
-}
-
-function gameDraw(now) {
-  if (!gW || !gH) return;
-  // 每关不同的背景界面
-  if (!gBgGrad) {
-    const grd = gctx.createRadialGradient(gW * 0.5, gH * 0.4, 0, gW * 0.5, gH * 0.52, Math.max(gW, gH) * 0.78);
-    grd.addColorStop(0, gTheme.bg[1]);
-    grd.addColorStop(1, gTheme.bg[0]);
-    gBgGrad = grd;
-  }
-  gctx.fillStyle = gBgGrad;
-  gctx.fillRect(0, 0, gW, gH);
-
-  // 结果面板出现时，星座缩小上移，给面板让位
-  gScale += (gTargetScale - gScale) * 0.1;
-  gShift += (gTargetShift - gShift) * 0.1;
-
-  // 背景星空
-  for (let i = 0; i < gBgStars.length; i++) {
-    const b = gBgStars[i];
-    const tw = 0.5 + 0.5 * Math.sin(now * 0.0013 + b.ph);
-    gctx.globalAlpha = 0.08 + tw * 0.4;
-    gctx.fillStyle = b.c;
-    gctx.beginPath();
-    gctx.arc(b.x * gW, b.y * gH, b.r, 0, Math.PI * 2);
-    gctx.fill();
-  }
-  // 随命中累积的亮星：10 颗起步，每命中一颗 +2 颗
-  for (let i = 0; i < gBrightStars.length; i++) {
-    const b = gBrightStars[i];
-    const bx = b.x * gW, by = b.y * gH;
-    const tw = 0.55 + 0.45 * Math.sin(now * 0.0014 + b.ph);
-    const halo = 14 + b.r * 7;
-    gctx.globalAlpha = 0.55 + tw * 0.4;
-    const grd = gctx.createRadialGradient(bx, by, 0, bx, by, halo / 2);
-    grd.addColorStop(0, 'rgba(255,255,255,0.95)');
-    grd.addColorStop(0.3, b.warm ? 'rgba(255,226,168,0.35)' : 'rgba(150,215,255,0.3)');
-    grd.addColorStop(1, 'rgba(120,180,255,0)');
-    gctx.fillStyle = grd;
-    gctx.beginPath();
-    gctx.arc(bx, by, halo / 2, 0, Math.PI * 2);
-    gctx.fill();
-    gctx.globalAlpha = 0.9;
-    gctx.fillStyle = b.warm ? '#fff2d2' : '#ffffff';
-    const br = Math.max(1.3, b.r * 2.6);
-    sparklePath(gctx, bx, by, br, br * 0.18);
-    gctx.fill();
-  }
-  gctx.globalAlpha = 1;
-
-  const R = starRadius();
-
-  // ---------- 星线 ----------
-  // 过程中完全不连线；全部点亮后才逐条显现，最终形成完整星座
-  const revealT = (gComplete && !gOverByHp) ? Math.min(1, (now - gCompleteAt) / 1700) : 0;
-  if (revealT > 0) {
-    const segs = Math.max(1, gStars.length - 1);
-    for (let i = 0; i < segs; i++) {
-      const lead = (i / segs) * 0.68;
-      const local = Math.max(0, Math.min(1, (revealT - lead) / 0.32));
-      if (local <= 0) continue;
-      const pa = starPos(gStars[i], i, now), pb = starPos(gStars[i + 1], i + 1, now);
-      gctx.beginPath();
-      gctx.moveTo(pa.x, pa.y);
-      gctx.lineTo(pa.x + (pb.x - pa.x) * local, pa.y + (pb.y - pa.y) * local);
-      gctx.strokeStyle = rgbaOf(gTheme.line, 0.5 + local * 0.42);
-      gctx.lineWidth = 1.5;
-      gctx.shadowColor = rgbaOf(gTheme.glow, 0.85);
-      gctx.shadowBlur = 12;
-      gctx.stroke();
-      gctx.shadowBlur = 0;
-    }
-  }
-
-  // ---------- 星点 ----------
-  // 没轮到 / 没点到的星一律不显示，只有点亮的星留在画面上
-  for (let i = 0; i < gStars.length; i++) {
-    const s = gStars[i], p = starPos(s, i, now);
-    const revealLocal = (revealT > 0)
-      ? Math.max(0, Math.min(1, (revealT - (i / gStars.length) * 0.62) / 0.3))
-      : 0;
-
-    if (s.state === 'active') {
-      const ratio = Math.min(1, (now - gActivatedAt) / s.life);
-      const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
-      const halo = R * (3.2 + pulse * 0.9);
-      const gold = !!s.lucky;
-      const grd = gctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, halo);
-      if (gold) {
-        grd.addColorStop(0, 'rgba(255,232,170,0.55)');
-        grd.addColorStop(0.35, 'rgba(255,190,80,0.22)');
-        grd.addColorStop(1, 'rgba(180,100,0,0)');
-      } else {
-        grd.addColorStop(0, 'rgba(190,240,255,0.5)');
-        grd.addColorStop(0.35, rgbaOf(gTheme.glow, 0.22));
-        grd.addColorStop(1, rgbaOf(gTheme.glow, 0));
-      }
-      gctx.fillStyle = grd;
-      gctx.beginPath(); gctx.arc(p.x, p.y, halo, 0, Math.PI * 2); gctx.fill();
-
-      if (gold) {
-        const L = R * (2.2 + pulse * 0.5);
-        sparklePath(gctx, p.x, p.y, L, L * 0.14);
-        gctx.fillStyle = 'rgba(255,226,150,0.16)';
-        gctx.fill();
-        gctx.strokeStyle = 'rgba(255,225,160,0.55)';
-        gctx.lineWidth = 1;
-        gctx.stroke();
-      }
-
-      // 接近圈：收缩速度加倍；30%~70% 为金色完美窗口
-      const shrink = Math.min(1, ratio * 2);
-      const ar = R * (1 + 2.4 * (1 - shrink));
-      const goldZone = ratio >= 0.30 && ratio <= 0.70;
-      const goodZone = (ratio >= 0.10 && ratio < 0.30) || (ratio > 0.70 && ratio <= 0.90);
-      gctx.beginPath();
-      gctx.arc(p.x, p.y, ar, 0, Math.PI * 2);
-      gctx.strokeStyle = goldZone ? 'rgba(255,212,120,0.98)'
-        : goodZone ? 'rgba(170,245,255,0.92)'
-        : 'rgba(200,225,255,0.5)';
-      gctx.lineWidth = goldZone ? 2.8 : 2;
-      if (goldZone) { gctx.shadowColor = 'rgba(255,200,90,0.9)'; gctx.shadowBlur = 14; }
-      gctx.stroke();
-      gctx.shadowBlur = 0;
-
-      if (goldZone) {
-        gctx.beginPath();
-        gctx.arc(p.x, p.y, R * 1.35, 0, Math.PI * 2);
-        gctx.strokeStyle = 'rgba(255,205,110,0.32)';
-        gctx.lineWidth = 1.4;
-        gctx.stroke();
-      }
-
-      // 判定窗口标示圈
-      gctx.beginPath();
-      gctx.arc(p.x, p.y, R * 1.35, 0, Math.PI * 2);
-      gctx.strokeStyle = 'rgba(255,255,255,0.1)';
-      gctx.lineWidth = 1;
-      gctx.stroke();
-
-      sparklePath(gctx, p.x, p.y, R * (1.15 + pulse * 0.1), R * 0.2);
-      gctx.fillStyle = gold ? '#fff3d0' : '#ffffff';
-      gctx.shadowColor = gold ? 'rgba(255,205,110,0.95)' : rgbaOf(gTheme.glow, 0.95);
-      gctx.shadowBlur = 22;
-      gctx.fill();
-      gctx.shadowBlur = 0;
-
-      // 操作提示：明确这一颗是点击还是滑动
-      gctx.font = '500 11px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      gctx.textAlign = 'center';
-      gctx.shadowColor = 'rgba(0,0,0,0.85)';
-      gctx.shadowBlur = 6;
-      gctx.fillStyle = s.mode === 'slide' ? 'rgba(255,222,150,0.9)' : 'rgba(212,236,255,0.85)';
-      gctx.fillText(s.mode === 'slide' ? '滑动 ×' + s.chainLen : '点击', p.x, p.y - R * 2.7);
-      gctx.shadowBlur = 0;
-      gctx.textAlign = 'start';
-    } else if (s.state === 'done') {
-      const pulse = 0.5 + 0.5 * Math.sin(now * 0.003 + i * 0.7);
-      const sr = R * (0.72 + pulse * 0.14);
-      sparklePath(gctx, p.x, p.y, sr, sr * 0.18);
-      gctx.fillStyle = s.lucky ? '#ffd479' : rgbaOf(gTheme.star, 0.92);
-      gctx.shadowColor = s.lucky ? 'rgba(255,190,80,0.9)' : rgbaOf(gTheme.glow, 0.85);
-      gctx.shadowBlur = 14;
-      gctx.fill();
-      gctx.shadowBlur = 0;
-    } else if (revealLocal > 0) {
-      // 完成后的显现：把没点亮的星也一并亮起（missed 的星更暗）
-      const dim = s.state === 'missed' ? 0.5 : 1;
-      const rr = Math.max(0.8, R * 0.46 * revealLocal);
-      const halo = gctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr * 3.8);
-      halo.addColorStop(0, 'rgba(255,255,255,' + (0.95 * revealLocal * dim).toFixed(3) + ')');
-      halo.addColorStop(0.34, rgbaOf(gTheme.glow, 0.4 * revealLocal * dim));
-      halo.addColorStop(1, rgbaOf(gTheme.glow, 0));
-      gctx.fillStyle = halo;
-      gctx.beginPath(); gctx.arc(p.x, p.y, rr * 3.8, 0, Math.PI * 2); gctx.fill();
-      sparklePath(gctx, p.x, p.y, rr * 1.8, rr * 0.3);
-      gctx.fillStyle = 'rgba(255,255,255,' + (0.9 * revealLocal * dim).toFixed(3) + ')';
-      gctx.fill();
-    }
-    // pending / missed：不显示
-  }
-
-  // ---------- 滑动轨道 ----------
-  // 需要滑动的星：用半透明胶囊框把连续几颗串起来，必须一次滑完整条
-  if (gRunning && gActive >= 0 && gStars[gActive] && gStars[gActive].mode === 'slide') {
-    const idxs = chainIndexes(gActive);
-    const pts = idxs.map(function (idx) { return starPos(gStars[idx], idx, now); });
-    const prog = gSlide ? gSlide.progress : 0;
-
-    let total = 0;
-    for (let k = 0; k < pts.length - 1; k++) {
-      total += Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].y - pts[k].y) || 1;
-    }
-
-    gctx.lineCap = 'round';
-    gctx.lineJoin = 'round';
-
-    // 外框：平滑半透明胶囊
-    gctx.beginPath();
-    gctx.moveTo(pts[0].x, pts[0].y);
-    for (let k = 1; k < pts.length; k++) gctx.lineTo(pts[k].x, pts[k].y);
-    gctx.strokeStyle = 'rgba(180,225,255,0.09)';
-    gctx.lineWidth = R * 2.7;
-    gctx.stroke();
-    gctx.strokeStyle = 'rgba(205,238,255,0.2)';
-    gctx.lineWidth = 1.3;
-    gctx.stroke();
-
-    // 已完成部分：用虚线截断绘制
-    if (prog > 0) {
-      gctx.beginPath();
-      gctx.moveTo(pts[0].x, pts[0].y);
-      for (let k = 1; k < pts.length; k++) gctx.lineTo(pts[k].x, pts[k].y);
-      gctx.setLineDash([total * prog, total]);
-      gctx.strokeStyle = rgbaOf(gTheme.glow, 0.45);
-      gctx.lineWidth = R * 2.2;
-      gctx.stroke();
-      gctx.strokeStyle = rgbaOf(gTheme.line, 0.95);
-      gctx.lineWidth = 2.2;
-      gctx.shadowColor = rgbaOf(gTheme.glow, 0.9);
-      gctx.shadowBlur = 14;
-      gctx.stroke();
-      gctx.shadowBlur = 0;
-      gctx.setLineDash([]);
-    }
-
-    // 沿折线流动的光点
-    const flow = (now * 0.0005) % 1;
-    for (let k = 0; k < 3; k++) {
-      const t = (flow + k / 3) % 1;
-      const target = t * total;
-      let acc = 0, px = pts[0].x, py = pts[0].y;
-      for (let seg = 0; seg < pts.length - 1; seg++) {
-        const segLen = Math.hypot(pts[seg + 1].x - pts[seg].x, pts[seg + 1].y - pts[seg].y) || 1;
-        if (acc + segLen >= target || seg === pts.length - 2) {
-          const lt = Math.max(0, Math.min(1, (target - acc) / segLen));
-          px = pts[seg].x + (pts[seg + 1].x - pts[seg].x) * lt;
-          py = pts[seg].y + (pts[seg + 1].y - pts[seg].y) * lt;
-          break;
-        }
-        acc += segLen;
-      }
-      gctx.beginPath();
-      gctx.arc(px, py, 1.8, 0, Math.PI * 2);
-      gctx.fillStyle = 'rgba(255,255,255,' + (0.45 - k * 0.11).toFixed(2) + ')';
-      gctx.fill();
-    }
-
-    // 中途节点小环
-    for (let k = 1; k < pts.length - 1; k++) {
-      gctx.beginPath();
-      gctx.arc(pts[k].x, pts[k].y, R * 0.5, 0, Math.PI * 2);
-      gctx.strokeStyle = 'rgba(220,245,255,0.45)';
-      gctx.lineWidth = 1.2;
-      gctx.stroke();
-    }
-
-    // 终点目标环
-    const last = pts[pts.length - 1];
-    const ringR = R * (1.55 + 0.3 * Math.sin(now * 0.005));
-    gctx.beginPath(); gctx.arc(last.x, last.y, ringR, 0, Math.PI * 2);
-    gctx.strokeStyle = gSlide ? 'rgba(255,214,130,0.85)' : 'rgba(220,242,255,0.45)';
-    gctx.lineWidth = 1.5;
-    gctx.stroke();
-    gctx.beginPath(); gctx.arc(last.x, last.y, 2.2, 0, Math.PI * 2);
-    gctx.fillStyle = 'rgba(255,255,255,0.8)';
-    gctx.fill();
-
-    // 拖动中的手指光点
-    if (gSlide && gSlide.pointer) {
-      const fp = gSlide.pointer;
-      gctx.beginPath(); gctx.arc(fp.x, fp.y, 5, 0, Math.PI * 2);
-      gctx.fillStyle = 'rgba(180,240,255,0.3)';
-      gctx.fill();
-    }
-  }
-
-  // 完成：四维字母浮现（等星座连完再出现）
-  if (gComplete && currentType && !gOverByHp) {
-    const t = Math.max(0, Math.min(1, (now - gCompleteAt - 1500) / 800));
-    if (t > 0) {
-      gctx.globalAlpha = t;
-      gctx.textAlign = 'center';
-      gctx.textBaseline = 'middle';
-      gctx.font = '300 ' + Math.round(Math.min(44, Math.max(22, gameBox() * 0.05))) + 'px -apple-system, "PingFang SC", sans-serif';
-      DIM_LETTER_INDEX.forEach((idx, k) => {
-        if (!gStars[idx]) return;
-        const p = starPos(gStars[idx], idx, now);
-        const grd = gctx.createLinearGradient(p.x - 24, p.y - 24, p.x + 24, p.y + 24);
-        grd.addColorStop(0, '#ffffff');
-        grd.addColorStop(1, '#4dc3ff');
-        gctx.fillStyle = grd;
-        gctx.shadowColor = 'rgba(77,195,255,0.8)';
-        gctx.shadowBlur = 18;
-        gctx.fillText(currentType[k] || '', p.x, p.y - R * 2);
-        gctx.shadowBlur = 0;
-      });
-      gctx.globalAlpha = 1;
-    }
-  }
-
-  // 空点涟漪
-  for (let i = gRipples.length - 1; i >= 0; i--) {
-    const r = gRipples[i];
-    const age = (now - r.at) / 520;
-    if (age >= 1) { gRipples.splice(i, 1); continue; }
-    gctx.beginPath();
-    gctx.arc(r.x, r.y, 6 + age * 26, 0, Math.PI * 2);
-    gctx.strokeStyle = 'rgba(150,210,255,' + ((1 - age) * 0.35).toFixed(3) + ')';
-    gctx.lineWidth = 1.2;
-    gctx.stroke();
-  }
-
-  // 命中爆发
-  for (let i = gBursts.length - 1; i >= 0; i--) {
-    const b = gBursts[i];
-    const age = (now - b.at) / 620;
-    if (age >= 1) { gBursts.splice(i, 1); continue; }
-    const rr = 8 + age * (b.gold ? 92 : 58);
-    gctx.beginPath();
-    gctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
-    gctx.strokeStyle = b.gold
-      ? 'rgba(255,214,130,' + ((1 - age) * 0.7).toFixed(3) + ')'
-      : 'rgba(180,235,255,' + ((1 - age) * 0.45).toFixed(3) + ')';
-    gctx.lineWidth = b.gold ? 2 : 1.3;
-    gctx.stroke();
-    if (b.gold) {
-      for (let k = 0; k < 8; k++) {
-        const a = k * Math.PI / 4;
-        gctx.beginPath();
-        gctx.moveTo(b.x + Math.cos(a) * rr * 0.62, b.y + Math.sin(a) * rr * 0.62);
-        gctx.lineTo(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr);
-        gctx.strokeStyle = 'rgba(255,230,170,' + ((1 - age) * 0.55).toFixed(3) + ')';
-        gctx.stroke();
-      }
-    }
-  }
-
-  // 飘字
-  for (let i = gFloats.length - 1; i >= 0; i--) {
-    const f = gFloats[i];
-    const age = (now - f.at) / 950;
-    if (age >= 1) { gFloats.splice(i, 1); continue; }
-    gctx.globalAlpha = 1 - age;
-    gctx.textAlign = 'center';
-    gctx.textBaseline = 'middle';
-    gctx.fillStyle = f.color || '#ffd479';
-    gctx.font = '700 13.5px -apple-system, "PingFang SC", sans-serif';
-    gctx.fillText(f.text, f.x, f.y - 30 - age * 26);
-    if (f.sub) {
-      gctx.fillStyle = 'rgba(255,255,255,0.85)';
-      gctx.font = '600 11px -apple-system, "PingFang SC", sans-serif';
-      gctx.fillText(f.sub, f.x, f.y - 14 - age * 26);
-    }
-    gctx.globalAlpha = 1;
-  }
-}
-
-function gameLoop(now) {
-  if (!gLoopRunning) return;
-  if (gRunning && gActive >= 0 && !gComplete) {
-    const s = gStars[gActive];
-    if (now - gActivatedAt > s.life) missStar();
-  }
-  gameDraw(now);
-  gRaf = requestAnimationFrame(gameLoop);
-}
-
-function activateNext() {
-  const next = gStars.findIndex(s => s.state === 'pending');
-  if (next === -1) {
-    // 本关打完 → 切到下一关的星图；最后一关结束则收尾
-    if (gLevel < LEVELS.length - 1) {
-      const lv = gLevel + 1;
-      setupLevel(lv);
-      updateLevelHud();
-      showLevelFlash(lv);
-      const lvRunId = gRunId;
-      setTimeout(() => {
-        if (!gRunning || lvRunId !== gRunId || gComplete) return;
-        activateIndex(0);
-      }, 1600);
-      return;
-    }
-    finishGame();
-    return;
-  }
-  activateIndex(next);
-}
-
-function activateIndex(i) {
-  gStars[i].state = 'active';
-  gActive = i;
-  gSlide = null;
-  gActivatedAt = performance.now();
-  if (!gStartedAt) gStartedAt = gActivatedAt;
-  updateHud();
-}
-
-function hitStar() {
-  if (gActive < 0) return;
-  const s = gStars[gActive];
-  const isSlide = s.mode === 'slide';
-  /* 判定音效走关卡 BGM 总线：响度与音乐同步，不会盖住背景音乐 */
-  const sfxBus = stageMusic.playing ? stageMusic.gain : null;
-  const now = performance.now();
-  const ratio = Math.min(1, (now - gActivatedAt) / s.life);
-  const idxs = chainIndexes(gActive);
-  const chainLen = idxs.length;
-
-  // 点击按存在时间比例判定；滑动必须整条完成，默认完美且双倍得分
-  let judge, mult, accVal, color;
-  if (isSlide) {
-    judge = '完美';
-    mult = 6;
-    accVal = 1;
-    color = '#ffd479';
-  } else {
-    judge = judgeByRatio(ratio);
-    mult = judge === '完美' ? 3 : judge === '优秀' ? 2 : 1.2;
-    accVal = judge === '完美' ? 1 : judge === '优秀' ? 0.72 : 0.4;
-    color = judge === '完美' ? '#ffd479' : judge === '优秀' ? '#a8ffd8' : '#cfe9ff';
-  }
-
-  const c0 = gCombo + 1;
-  const comboMult = 1 + Math.min(0.6, Math.floor(c0 / 5) * 0.1);
-  let gain = 0;
-  const burstPoints = [];
-  for (let k = 0; k < chainLen; k++) {
-    const idx = idxs[k];
-    const st = gStars[idx];
-    st.state = 'done';
-    st.judge = judge;
-    gHits++;
-    gAttempts++;
-    gAccSum += accVal;
-    if (judge === '完美') gPerfect++;
-    else if (judge === '优秀') gGreat++;
-    else gGood++;
-    gCombo++;
-    if (gCombo > gBestCombo) gBestCombo = gCombo;
-    gain += Math.round((st.lucky ? 180 : 100) * mult * comboMult * diff().score) + (c0 - 1) * 10;
-    burstPoints.push(starPos(st, idx));
-  }
-  syncGameBright();
-  gScore += gain;
-
-  const lastP = burstPoints[burstPoints.length - 1];
-  for (let k = 0; k < burstPoints.length; k++) {
-    gBursts.push({ x: burstPoints[k].x, y: burstPoints[k].y, at: now, gold: judge === '完美' });
-  }
-  gFloats.push({
-    x: lastP.x, y: lastP.y, at: now, text: judge,
-    sub: '+' + gain + (comboMult > 1 ? ' ×' + comboMult.toFixed(1) : '') + (isSlide ? ' · 连滑 ×' + chainLen : ''),
-    color: color
-  });
-
-  if (isSlide) {
-    playTone(880, 1320, 0.12, 0.03, sfxBus);
-    setTimeout(() => playTone(1180, 1760, 0.14, 0.03, sfxBus), 70);
-  } else if (judge === '完美') {
-    playTone(1040, 1560, 0.15, 0.034, sfxBus);
-  } else if (judge === '优秀') {
-    playTone(900, 1400, 0.14, 0.032, sfxBus);
-  } else {
-    playTone(660 + gCombo * 20, 990 + gCombo * 20, 0.12, 0.026, sfxBus);
-  }
-  if (navigator.vibrate) { try { navigator.vibrate(judge === '完美' ? 16 : 8); } catch (e) {} }
-
-  gActive = -1;
-  gSlide = null;
-  updateHud();
-  const runId = gRunId;
-  setTimeout(() => { if (gRunning && runId === gRunId && !gComplete) activateNext(); }, beatWaitMs());
-}
-
-function missStar() {
-  if (gActive < 0) return;
-  // 整条链一起熄灭：没完成的都算失误
-  const idxs = chainIndexes(gActive);
-  for (let k = 0; k < idxs.length; k++) {
-    const st = gStars[idxs[k]];
-    if (st.state !== 'done') st.state = 'missed';
-  }
-  gCombo = 0;
-  gSlide = null;
-  gMiss++;
-  gAttempts++;
-  gHp = Math.max(0, gHp - 1);
-  updateHp();
-  playTone(320, 190, 0.18, 0.028, stageMusic.playing ? stageMusic.gain : null);
-  if (navigator.vibrate) { try { navigator.vibrate(24); } catch (e) {} }
-  gActive = -1;
-  updateHud();
-  if (gHp <= 0) { finishGame(true); return; }
-  const runId = gRunId;
-  setTimeout(() => { if (gRunning && runId === gRunId && !gComplete) activateNext(); }, Math.min(beatWaitMs(), 900));
-}
-
-function finishGame(overByHp) {
-  gComplete = true;
-  gRunning = false;
-  gActive = -1;
-  gSlide = null;
-  gOverByHp = !!overByHp;
-  stopStageMusic(0.8);
-  gEndedAt = performance.now();
-  gCompleteAt = performance.now();
-  gStars.forEach(s => { if (s.state === 'pending' || s.state === 'active') s.state = 'missed'; });
-  updateHud();
-  if (gOverByHp) {
-    playTone(300, 180, 0.5, 0.035);
-    setTimeout(showGameResult, 900);
-    return;
-  }
-  // 全部点亮：星座逐段浮现，配合上行音阶
-  playTone(520, 780, 0.6, 0.032);
-  const seq = [659, 784, 880, 1046, 1318];
-  const runId = gRunId;
-  for (let i = 0; i < seq.length; i++) {
-    setTimeout(() => {
-      if (runId !== gRunId) return;
-      playTone(seq[i], seq[i] * 1.02, 0.3, 0.024);
-    }, 260 + i * 280);
-  }
-  setTimeout(showGameResult, 1960);
-}
-
-function fitConstellation() {
-  const stageH = gH || 1;
-  const panelH = gameResultEl.offsetHeight || 150;
-  const topPad = 50;     // 留给顶部字母的空隙
-  const bottomGap = 34;  // 面板上方的空隙
-  const freeH = Math.max(120, stageH - panelH - bottomGap - topPad);
-  const freeCenter = topPad + freeH / 2;
-  const span = gameBox() * 0.82;
-  gTargetScale = Math.min(1, (freeH * 0.92) / Math.max(1, span));
-  gTargetShift = freeCenter - stageH / 2;
-}
-
-function renderConstellationPanel() {
-  if (!currentGame) return;
-  constPanel.classList.add('show');
-  requestAnimationFrame(() => {
-    const w = constCanvas.clientWidth || 560;
-    const h = constCanvas.clientHeight || 250;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    constCanvas.width = Math.round(w * dpr);
-    constCanvas.height = Math.round(h * dpr);
-    const c = constCanvas.getContext('2d');
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, w, h);
-
-    const stars = currentGame.stars;
-    const box = Math.min(w, h) * 0.9;
-    const cx = w / 2, cy = h / 2;
-    const pos = p => ({ x: cx + (p.x - 0.5) * box, y: cy + (p.y - 0.5) * box });
-
-    for (let i = 0; i < stars.length - 1; i++) {
-      const a = stars[i], b = stars[i + 1];
-      if (a.state === 'pending' || b.state === 'pending') continue;
-      const pa = pos(a), pb = pos(b);
-      const both = a.state === 'done' && b.state === 'done';
-      c.beginPath();
-      c.moveTo(pa.x, pa.y);
-      c.lineTo(pb.x, pb.y);
-      c.strokeStyle = both ? 'rgba(120,205,255,0.55)' : 'rgba(255,255,255,0.09)';
-      c.lineWidth = 1.2;
-      c.stroke();
-    }
-
-    stars.forEach(s => {
-      const p = pos(s);
-      c.beginPath();
-      c.arc(p.x, p.y, s.state === 'done' ? 2.8 : 1.8, 0, Math.PI * 2);
-      c.fillStyle = s.state === 'done'
-        ? (s.lucky ? '#ffd479' : 'rgba(225,245,255,0.95)')
-        : 'rgba(255,255,255,0.15)';
-      c.fill();
-    });
-
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = '300 14px -apple-system, "PingFang SC", sans-serif';
-    c.fillStyle = 'rgba(180,230,255,0.9)';
-    DIM_LETTER_INDEX.forEach((idx, k) => {
-      const s = stars[idx];
-      if (!s) return;
-      const p = pos(s);
-      c.fillText(currentGame.type[k] || '', p.x, p.y - 14);
-    });
-
-    constCaption.innerHTML = `<b>${currentGame.badge}</b> · ACC ${currentGame.acc}% · 命中 ${currentGame.hits}/${TOTAL_STARS} · 完美 ${currentGame.perfect} · ${currentGame.score} 分`;
-  });
-}
-
-function showGameResult() {
-  const hits = gHits;
-  const badge = gOverByHp ? '星陨旅人'
-    : hits === TOTAL_STARS ? '星河织梦人'
-    : hits >= Math.ceil(TOTAL_STARS * 0.88) ? '星辰猎手'
-    : hits >= Math.ceil(TOTAL_STARS * 0.72) ? '追光旅人'
-    : hits >= Math.ceil(TOTAL_STARS * 0.5) ? '拾光者'
-    : '仰望者';
-  const secs = gStartedAt ? ((gEndedAt - gStartedAt) / 1000).toFixed(1) : '0.0';
-  const accPct = (accuracy() * 100).toFixed(1);
-  gameBadgeEl.textContent = (gOverByHp ? '生命耗尽 · ' : '成就解锁 · ') + diff().label + '难度';
-  gameGrade.textContent = badge;
-  gameStats.innerHTML = `ACC ${accPct}% · 完美 ${gPerfect} / 优秀 ${gGreat} / 普通 ${gGood} · 失误 ${gMiss}<br>命中 ${hits} / ${TOTAL_STARS} · 最高连击 ${gBestCombo} · ${secs}s · ${gScore} 分`;
-
-  // 最高分（按难度分别记录）
-  const prevBest = readBest();
-  const isRecord = gScore > prevBest;
-  if (isRecord) localStorage.setItem(bestKey(), String(gScore));
-  renderBest();
-  gameRecord.textContent = isRecord ? '★ ' + diff().label + '难度新纪录！' : (prevBest ? diff().label + '难度历史最佳 ' + prevBest + ' 分' : '');
-  gameRecord.classList.toggle('is-record', isRecord);
-
-  // 星座入画
-  currentGame = {
-    type: currentType,
-    stars: gStars.map(s => ({ x: s.x, y: s.y, state: s.state, lucky: !!s.lucky })),
-    hits: hits, score: gScore, best: gBestCombo, perfect: gPerfect, badge: badge, level: gLevel,
-    acc: accPct, diffLabel: diff().label
-  };
-  renderConstellationPanel();
-
-  gameResultEl.classList.add('show');
-  fitConstellation();
-  unlockBadge(badge);
-}
-
-function startGame() {
-  const runId = ++gRunId;
-  gameResize();
-  gameStart.classList.add('hide');
-  gameResultEl.classList.remove('show');
-  gScore = 0; gCombo = 0; gBestCombo = 0; gHits = 0; gPerfect = 0;
-  gGreat = 0; gGood = 0; gMiss = 0; gAccSum = 0; gAttempts = 0; gOverByHp = false;
-  gHpMax = diff().hp; gHp = gHpMax;
-  gSlide = null;
-  gBrightStars = [];
-  syncGameBright();
-  updateHp();
-  gComplete = false; gRunning = true; gActive = -1;
-  gStartedAt = 0; gEndedAt = 0; gCompleteAt = 0;
-  gRipples = []; gBursts = []; gFloats = [];
-  setupLevel(0);
-  updateLevelHud();
-  showLevelFlash(0);
-  setTimeout(() => { if (gRunning && runId === gRunId) activateNext(); }, 1500);
-}
-
-function openGame() {
-  if (!currentType) return;
-  gameLayer.classList.add('show');
-  try { bgm.pause(); } catch (e) {}
-  gameResize();
-  gameStart.classList.remove('hide');
-  gameResultEl.classList.remove('show');
-  gStars = [];
-  gRunning = false;
-  gComplete = false;
-  gLevel = 0;
-  gTheme = LEVELS[0];
-  gBgGrad = null;
-  updateLevelHud();
-  gameLevelFlash.classList.remove('show');
-  gRipples = [];
-  gBursts = []; gFloats = [];
-  gShift = 0; gScale = 1; gTargetScale = 1; gTargetShift = 0;
-  gScore = 0; gCombo = 0; gBestCombo = 0; gHits = 0; gPerfect = 0;
-  gGreat = 0; gGood = 0; gMiss = 0; gAccSum = 0; gAttempts = 0; gOverByHp = false;
-  gHpMax = diff().hp; gHp = gHpMax;
-  gSlide = null;
-  updateHp();
-  gLevelBase = 0;
-  gBgStars = makeBgStars();
-  gBrightStars = [];
-  syncGameBright();
-  updateHud();
-  renderBest();
-  syncDiffUI();
-  if (!gLoopRunning) {
-    gLoopRunning = true;
-    gRaf = requestAnimationFrame(gameLoop);
-  }
-}
-
-function closeGame() {
-  gameLayer.classList.remove('show');
-  stopStageMusic(0.3);
-  bgm.volume = 0.6;
-  try { bgm.play().catch(function () {}); } catch (e) {}
-  gLoopRunning = false;
-  gRunning = false;
-  gRunId++;
-  clearTimeout(gFlashTimer);
-  gameLevelFlash.classList.remove('show');
-  cancelAnimationFrame(gRaf);
-}
-
-gameBtn.addEventListener('click', openGame);
-gameStartBtn.addEventListener('click', startGame);
-gameAgainBtn.addEventListener('click', startGame);
-gameKeepBtn.addEventListener('click', closeGame);
-gameCloseBtn.addEventListener('click', closeGame);
-
-/* 难度选择：判定窗口、星速、失误次数、分数系数一起变 */
-function syncDiffUI() {
-  if (!diffRow) return;
-  const btns = diffRow.querySelectorAll('.diff-btn');
-  for (let i = 0; i < btns.length; i++) {
-    btns[i].classList.toggle('on', btns[i].getAttribute('data-diff') === gDiff);
-  }
-  if (diffDesc) diffDesc.textContent = diff().desc;
-}
-diffRow.addEventListener('click', (e) => {
-  const btn = e.target.closest('.diff-btn');
-  if (!btn) return;
-  const key = btn.getAttribute('data-diff');
-  if (!DIFFS[key] || key === gDiff) return;
-  gDiff = key;
-  try { localStorage.setItem(DIFF_KEY, key); } catch (err) {}
-  syncDiffUI();
-  renderBest();
-  gHpMax = diff().hp; gHp = gHpMax;
-  updateHp();
-  playTone(660, 990, 0.09, 0.022);
-});
-syncDiffUI();
-
-/* 滑动玩法：连续几颗星连成一条胶囊轨道，必须一次滑完整条 */
-function slidePoint(e) {
-  const rect = gameCanvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-}
-
-/* 返回手指位置到滑动链的最近距离与对应的链上进度 */
-function slideTrack(x, y) {
-  const idxs = chainIndexes(gActive);
-  if (idxs.length < 2) return { dist: Infinity, progress: 0 };
-  const segs = [];
-  let total = 0;
-  for (let k = 0; k < idxs.length - 1; k++) {
-    const pa = starPos(gStars[idxs[k]], idxs[k]);
-    const pb = starPos(gStars[idxs[k + 1]], idxs[k + 1]);
-    const len = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
-    segs.push({ pa: pa, pb: pb, len: len });
-    total += len;
-  }
-  let bestDist = Infinity, bestProg = 0, done = 0;
-  for (let k = 0; k < segs.length; k++) {
-    const s = segs[k];
-    const ax = s.pb.x - s.pa.x, ay = s.pb.y - s.pa.y;
-    const t = Math.max(0, Math.min(1, ((x - s.pa.x) * ax + (y - s.pa.y) * ay) / (ax * ax + ay * ay || 1)));
-    const px = s.pa.x + ax * t, py = s.pa.y + ay * t;
-    const d = Math.hypot(x - px, y - py);
-    if (d < bestDist) { bestDist = d; bestProg = (done + s.len * t) / total; }
-    done += s.len;
-  }
-  return { dist: bestDist, progress: Math.max(0, Math.min(1, bestProg)) };
-}
-
-function slideProgressAt(x, y) {
-  return slideTrack(x, y).progress;
-}
-
-function updateSlide(x, y) {
-  if (!gSlide) return;
-  gSlide.pointer = { x: x, y: y };
-  const t = slideProgressAt(x, y);
-  if (t > gSlide.progress) gSlide.progress = t;
-  if (gSlide.progress >= 0.94) {
-    gSlide.progress = 1;
-    hitStar();
-  }
-}
-
-/* 命中判定：移动端放宽半径，保证手指能压住星点 */
-function beginAt(p) {
-  if (!gRunning || gComplete || gActive < 0 || gSlide) return false;
-  const s = gStars[gActive];
-  const cur = starPos(s, gActive);
-  const hitR = Math.max(70, starRadius() * 3.6);
-  if (s.mode === 'slide') {
-    /* 滑动链：按住链首，或落在整条链的轨迹附近都可以起滑 */
-    const nearFirst = Math.hypot(p.x - cur.x, p.y - cur.y) <= hitR;
-    const track = slideTrack(p.x, p.y);
-    if (!nearFirst && track.dist > Math.max(48, starRadius() * 2.8)) {
-      gRipples.push({ x: p.x, y: p.y, at: performance.now() });
-      return false;
-    }
-    gSlide = { progress: nearFirst ? 0 : track.progress, pointer: p };
-    playTone(520, 620, 0.06, 0.014, stageMusic.playing ? stageMusic.gain : null);
-    return true;
-  }
-  if (Math.hypot(p.x - cur.x, p.y - cur.y) > hitR) {
-    gRipples.push({ x: p.x, y: p.y, at: performance.now() });
-    return false;
-  }
-  hitStar();
-  return true;
-}
-
-gameCanvas.addEventListener('pointerdown', (e) => {
-  if (e.cancelable) e.preventDefault();
-  beginAt(slidePoint(e));
-  if (gSlide && gameCanvas.setPointerCapture) {
-    try { gameCanvas.setPointerCapture(e.pointerId); } catch (err) {}
-  }
-}, { passive: false });
-
-function onPointerMove(e) {
-  if (!gSlide) return;
-  if (e.cancelable) e.preventDefault();
-  const p = slidePoint(e);
-  updateSlide(p.x, p.y);
-}
-gameCanvas.addEventListener('pointermove', onPointerMove, { passive: false });
-window.addEventListener('pointermove', onPointerMove, { passive: false });
-
-// touch 兜底：部分移动端不派发 pointer 事件，或 pointermove 被系统接管
-gameCanvas.addEventListener('touchstart', (e) => {
-  if (!e.touches[0]) return;
-  // 阻止浏览器的触摸手势接管，避免滑动中被 pointercancel 打断
-  if (e.cancelable) e.preventDefault();
-  beginAt(slidePoint(e.touches[0]));
-}, { passive: false });
-
-gameCanvas.addEventListener('touchmove', (e) => {
-  if (!e.touches[0]) return;
-  if (e.cancelable) e.preventDefault();
-  if (!gSlide) { beginAt(slidePoint(e.touches[0])); return; }
-  const p = slidePoint(e.touches[0]);
-  updateSlide(p.x, p.y);
-}, { passive: false });
-
-function endSlideAt(p) {
-  if (!gSlide) return;
-  updateSlide(p.x, p.y);
-  if (!gSlide) return;
-  if (gSlide.progress >= 0.94) {
-    gSlide.progress = 1;
-    hitStar();
-  } else {
-    gSlide = null;
-    missStar();
-  }
-}
-function endSlide(e) { endSlideAt(slidePoint(e)); }
-
-gameCanvas.addEventListener('pointerup', endSlide);
-window.addEventListener('pointerup', endSlide);
-gameCanvas.addEventListener('touchend', (e) => {
-  if (e.changedTouches && e.changedTouches[0]) endSlideAt(slidePoint(e.changedTouches[0]));
-}, { passive: true });
-gameCanvas.addEventListener('pointercancel', () => {
-  // 滑到一半被系统手势取消时按最后位置判定，避免进度被直接丢弃导致「滑不动」
-  if (gSlide) endSlideAt(gSlide.pointer || { x: 0, y: 0 });
-});
-
-
-
-window.addEventListener('resize', () => {
-  if (gameLayer.classList.contains('show')) gameResize();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && gameLayer.classList.contains('show')) closeGame();
-});
 
 /* ---------------------------------------------------------------
    十、键盘操作
