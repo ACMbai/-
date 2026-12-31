@@ -873,13 +873,16 @@ skipOrientationBtn.addEventListener('click', () => {
     else idleT = now - pageStartT - 1200;   // 加载后 1.2s 开始自动聚集
     gatherT = Math.max(0, idleT);
     const HOLD_MS = 1000;                  // 停顿 1s 才开始吸附
-    const GATHER_MS = 4200;                // 吸附全程时长（缓慢）
+    const GATHER_MS = 7500;                // 吸附全程时长（更缓慢）
     const targetGather = idleT > HOLD_MS ? Math.min(1, (idleT - HOLD_MS) / GATHER_MS) : 0;
     // 缓慢吸附（g 上升慢）、但散开要快（g 下降快），保证"一动就响应"
-    const easeUp = dt * 0.0022;            // 上升：约 0.45s 半衰，吸附平缓
+    const easeUp = dt * 0.0012;            // 上升：约 0.83s 半衰，吸附更平缓
     const easeDown = dt * 0.012;           // 下降：约 0.08s 半衰，散开及时
     gather += (targetGather - gather) * Math.min(1, targetGather > gather ? easeUp : easeDown);
     if (gather < 0.004) gather = 0;
+
+    // 吸附有效半径：只吸引指针周围小范围的节点，超出完全不吸附（避免全屏像流星雨）
+    const GATHER_RANGE = Math.min(W, H) * 0.36;
 
     // 聚集中心点：有指针跟随指针，无人时取屏幕中央偏上
     const cx = mouseSeen ? mouse.x : W * 0.5;
@@ -911,14 +914,20 @@ skipOrientationBtn.addEventListener('click', () => {
       c.vy += Math.cos(c.ph * 1.3) * 0.000045 * dt;
 
       if (g > 0) {
-        // 聚集：缓慢拉向球面分布点；球成型后给轻微环绕扰动，保持"网球"呼吸感
-        const tx = c.bx, ty = c.by;
-        c.vx += (tx - c.x) * 0.00008 * g * dt;
-        c.vy += (ty - c.y) * 0.00008 * g * dt;
-        if (g > 0.85) {
-          const ox = c.x - cx, oy = c.y - cy;
-          c.vx += -oy * 0.000012 * dt * (g - 0.85) / 0.15;
-          c.vy += ox * 0.000012 * dt * (g - 0.85) / 0.15;
+        // 距离衰减：只有指针附近 GATHER_RANGE 内的节点才被吸附，越远力越弱
+        const dxm = c.x - cx, dym = c.y - cy;
+        const dm = Math.sqrt(dxm * dxm + dym * dym);
+        const rangeFactor = dm < GATHER_RANGE ? 1 - (dm / GATHER_RANGE) * 0.55 : 0;
+        if (rangeFactor > 0) {
+          // 聚集：缓慢拉向球面分布点；球成型后给轻微环绕扰动，保持"网球"呼吸感
+          const tx = c.bx, ty = c.by;
+          const k = 0.00004 * g * rangeFactor;      // 吸附力再减半，更缓慢
+          c.vx += (tx - c.x) * k * dt;
+          c.vy += (ty - c.y) * k * dt;
+          if (g > 0.85 && dm < GATHER_RANGE) {
+            c.vx += -dym * 0.000008 * dt * (g - 0.85) / 0.15 * rangeFactor;
+            c.vy += dxm * 0.000008 * dt * (g - 0.85) / 0.15 * rangeFactor;
+          }
         }
       }
       // 阻尼：聚集时阻尼更强（缓慢吸附不抖），散开时阻尼弱（快速回到漂浮）
@@ -934,9 +943,9 @@ skipOrientationBtn.addEventListener('click', () => {
       if (c.y < -m) c.y = H + m; if (c.y > H + m) c.y = -m;
     }
 
-    // 每帧重建连接：距离阈值随聚集强度收紧，球成型时几乎任意相邻都连
+    // 每帧重建连接：漂浮态阈值 190，球成型时略收紧但不极端（远处漂浮节点保持独立）
     chainLinks.length = 0;
-    const linkDist = 190 - 110 * g;
+    const linkDist = 190 - 55 * g;
     const n = chain.length;
     for (let i = 0; i < n; i++) {
       const a = chain[i];
